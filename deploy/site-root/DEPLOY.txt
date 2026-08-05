@@ -1,0 +1,20 @@
+Hugging Face 深度强化学习课程中文站点
+=====================================
+
+请上传“本目录中的全部内容”，不要只上传 docs 文件夹。
+
+虚拟主机：
+  上传到 public_html、httpdocs、wwwroot 或控制面板指定的网站根目录。
+
+Nginx 服务器：
+  1. 将全部内容上传到 /var/www/deep-rl-class-cn
+  2. 参考 nginx.conf.example 配置站点
+  3. 将 server_name 改为实际域名
+
+访问入口：
+  /
+  /docs/deep-rl-course/main/zh/unit0/introduction
+
+注意：
+  站点必须部署在域名根路径。普通 GitHub Pages 项目站带有
+  /deep-rl-class-cn/ 前缀，与官方 /docs/... 绝对路径不兼容。

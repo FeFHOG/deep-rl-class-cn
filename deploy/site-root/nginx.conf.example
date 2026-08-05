@@ -1,0 +1,18 @@
+server {
+    listen 80;
+    server_name rl.example.com;
+
+    root /var/www/deep-rl-class-cn;
+    index index.html;
+    charset utf-8;
+
+    location = / {
+        return 302 /docs/deep-rl-course/main/zh/unit0/introduction;
+    }
+
+    location / {
+        try_files $uri $uri/ $uri.html =404;
+    }
+
+    error_page 404 /404.html;
+}

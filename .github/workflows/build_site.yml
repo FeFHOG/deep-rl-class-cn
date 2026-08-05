@@ -1,0 +1,57 @@
+name: Build deployable course site
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "units/zh/**"
+      - "deploy/**"
+      - "scripts/build_site.sh"
+      - "scripts/package_hf_site.py"
+      - "scripts/prepare_standalone_kit.py"
+      - ".github/workflows/build_site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout course translation
+        uses: actions/checkout@v6
+
+      - name: Checkout Hugging Face doc-builder
+        uses: actions/checkout@v6
+        with:
+          repository: huggingface/doc-builder
+          ref: 9a495345d297ea11ab6f172524d7ee91a22a8baf
+          path: .doc-builder
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "20"
+
+      - name: Install doc-builder
+        run: python -m pip install -e ./.doc-builder
+
+      - name: Build and package the Chinese course
+        run: bash scripts/build_site.sh
+        env:
+          DOC_BUILDER_KIT_DIR: .doc-builder/kit
+
+      - name: Upload deployment archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: deep-rl-class-cn-site
+          path: build/site-upload.zip
+          if-no-files-found: error
+          retention-days: 30
