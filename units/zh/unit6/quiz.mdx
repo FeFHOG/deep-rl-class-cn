@@ -1,0 +1,123 @@
+# 测验
+
+学习和避免 [能力错觉](https://www.coursera.org/lecture/learning-how-to-learn/illusions-of-competence-BuFzf) 的最佳方式**就是自我测试**。这将帮助你找到**需要巩固知识的领域**。
+
+
+### Q1: 在强化学习领域，以下关于偏差 - 方差权衡（bias-variance tradeoff）的解释中，哪一个最准确？
+
+<Question
+	choices={[
+		{
+			text: "bias-variance tradeoff 反映了模型能否将知识泛化到训练期间提供的、预先标注的数据上。",
+			explain: "这是 Machine Learning 中传统的 bias-variance tradeoff。在 Reinforcement Learning 中，我们没有预先标注的数据，只有 reward signal。",
+      			correct: false,
+		},
+   		{
+			text: "bias-variance tradeoff 反映了 reinforcement signal 在多大程度上体现了 agent 本应从 environment 获得的真实 reward。",
+			explain: "",
+      			correct: true,
+		},		
+	]}
+/>
+
+### Q2: 在讨论具有偏差和/或方差的强化学习模型时，以下哪些陈述是正确的？
+
+<Question
+	choices={[
+		{
+			text: "unbiased reward signal 给出的 reward 与 environment 中真实或预期的 reward 相近。",
+			explain: "",
+      			correct: true,
+		},
+    		{
+			text: "biased reward signal 给出的 reward 与 environment 中真实或预期的 reward 相近。",
+			explain: "如果 reward signal 存在 bias，就意味着我们得到的 reward signal 与本应从 environment 获得的真实 reward 不同。",
+      			correct: false,
+		},
+    		{
+			text: "high variance reward signal 含有大量噪声，并会受到 environment 中 stochastic（非恒定）元素等因素的影响。",
+			explain: "",
+      			correct: true,
+		},		
+    		{
+			text: "low variance reward signal 含有大量噪声，并会受到 environment 中 stochastic（非恒定）元素等因素的影响。",
+			explain: "如果 reward signal 的 variance 较低，它受到 environment 噪声的影响就更小；无论 environment 中有哪些随机元素，它都会产生相近的值。",
+      			correct: false,
+		},
+	]}
+/>
+
+
+### Q3: 以下关于蒙特卡洛方法（Monte Carlo method）的陈述中，哪些是正确的？
+
+<Question
+	choices={[
+		{
+			text: "它是一种 sampling mechanism（采样机制），也就是说，我们不会分析所有可能的 state，而只分析其中的 sample。",
+			explain: "",
+      			correct: true,
+		},
+    		{
+			text: "它对 stochasticity（trajectory 中的随机元素）有很强的抵抗能力。",
+			explain: "Monte Carlo 每次都会随机估计一组 trajectory sample。然而，如果 trajectory 包含 stochastic 元素，即使是相同的 trajectory，也可能具有不同的 reward value。",
+      			correct: false,
+		},
+    		{
+			text: "为了减小 Monte Carlo 中 stochastic 元素的影响，我们选取 `n` 个 strategy 并求平均值，从而降低各个 strategy 的单独影响。",
+			explain: "",
+			correct: true,
+		},		    
+	]}
+/>
+
+### Q4: 请用你自己的话描述 Actor-Critic 方法（A2C）？
+
+<details>
+<summary>解答</summary>
+
+Actor-Critic 背后的思想是学习两个函数逼近器：
+1. 一个 `policy` 来控制我们的智能体如何行动（π）
+2. 一个 `value` 函数，用于通过衡量所采取行动的好坏来辅助策略更新（q）
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit8/step2.jpg" alt="Actor-Critic 步骤 2"/>
+
+</details>
+
+### Q5: 以下关于 Actor-Critic 方法的陈述中，哪些是正确的？
+
+<Question
+	choices={[
+   		 {
+			text: "Critic 在训练过程中不学习任何 function。",
+			explain: "Actor 与 Critic 的 function parameter 都会在训练期间更新。",
+      			correct: false,
+		},
+		{
+			text: "Actor 学习 policy function，而 Critic 学习 value function。",
+			explain: "",
+      			correct: true,
+		},
+    		{
+			text: "它增强了对 stochasticity 的抵抗能力，并降低 high variance。",
+			explain: "",
+      			correct: true,
+		},	    
+	]}
+/>
+
+
+
+### Q6: A2C 方法中的 `Advantage` 是什么？
+
+<details>
+<summary>解答</summary>
+
+我们不是直接使用 Critic 的 Action-Value 函数，而是可以使用一个 `Advantage` 函数。`Advantage` 函数的思想是计算相对于状态中其他可能行动的相对优势（advantage），并对其进行平均。
+
+换句话说：在某个状态下采取该行动，相比于该状态的平均价值要好多少？
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit8/advantage1.jpg" alt="A2C 中的 Advantage"/>
+
+</details>
+
+恭喜你完成了这次测验 🥳，如果你遗漏了一些内容，请花时间重新阅读本章以巩固（😏）你的知识。

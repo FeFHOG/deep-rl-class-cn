@@ -1,0 +1,252 @@
+# Godot RL Agents
+
+[Godot RL Agents](https://github.com/edbeeching/godot_rl_agents) 是一个开源包，允许游戏创作者、AI 研究人员和爱好者有机会**为非玩家角色（Non Player Characters）或智能体（agents）学习复杂行为**。
+
+该库提供：
+
+- 在 [Godot Engine](https://godotengine.org/) 中创建的游戏与在 Python 中运行的机器学习算法之间的接口
+- 四个知名强化学习（rl）框架的封装：[StableBaselines3](https://stable-baselines3.readthedocs.io/en/master/)、[CleanRL](https://docs.cleanrl.dev/)、[Sample Factory](https://www.samplefactory.dev/) 和 [Ray RLLib](https://docs.ray.io/en/latest/rllib-algorithms.html)
+- 支持基于记忆的智能体，配备 LSTM 或基于注意力（attention）的接口
+- 支持 *2D 和 3D 游戏*
+- 一套 *AI 传感器*，以增强智能体观察游戏世界的能力
+- Godot 和 Godot RL Agents 完全免费且开源，采用非常宽松的 MIT 许可证。没有任何附加条件，没有版税，什么都没有。
+
+您可以在他们的 [GitHub 页面](https://github.com/edbeeching/godot_rl_agents) 或 AAAI-2022 Workshop [论文](https://arxiv.org/abs/2112.03636) 上了解更多关于 Godot RL agents 的信息。该库的创建者 [Ed Beeching](https://edbeeching.github.io/) 是 Hugging Face 的一名研究科学家。
+
+库的安装很简单：`pip install godot-rl`
+
+## 使用 Godot RL Agents 创建自定义 RL 环境
+
+在本节中，您将**学习如何在 Godot 游戏引擎中创建自定义环境**，然后实现一个使用深度强化学习（Deep Reinforcement Learning）来学习如何玩游戏的 AI 控制器。
+
+我们今天创建的游戏示例很简单，**但展示了 Godot 引擎和 Godot RL Agents 库的许多功能**。然后您可以深入示例，探索更复杂的环境和行为。
+
+我们今天将要构建的环境称为 Ring Pong，即乒乓球游戏，但场地是一个环形，球拍在环形内移动。**目标是将球保持在环形内反弹**。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/ringpong.gif" alt="Ring Pong">
+
+### 安装 Godot 游戏引擎
+
+[Godot 游戏引擎](https://godotengine.org/) 是一个开源工具，用于**创建视频游戏、工具和用户界面**。
+
+Godot Engine 是一款功能丰富、跨平台的游戏引擎，旨在通过统一的界面创建 2D 和 3D 游戏。它提供了一套全面的通用工具，因此用户可以**专注于制作游戏，而无需重复造轮子**。游戏可以一键导出到多个平台，包括主要桌面平台（Linux、macOS、Windows）以及移动（Android、iOS）和基于网络（HTML5）的平台。
+
+虽然我们将指导您完成实现智能体的步骤，但您可能希望了解更多关于 Godot 游戏引擎的信息。他们的 [文档](https://docs.godotengine.org/en/latest/index.html) 非常详尽，YouTube 上也有许多教程，我们也会推荐 [GDQuest](https://www.gdquest.com/)、[KidsCanCode](https://kidscancode.org/godot_recipes/4.x/) 和 [Bramwell](https://www.youtube.com/channel/UCczi7Aq_dTKrQPF5ZV5J3gg) 作为信息来源。
+
+为了在 Godot 中创建游戏，**您必须首先下载编辑器**。Godot RL Agents 支持 Godot 的最新版本，即 Godot 4.0。
+
+可以在以下链接下载：
+
+- [Windows](https://downloads.tuxfamily.org/godotengine/4.0.1/Godot_v4.0.1-stable_win64.exe.zip)
+- [Mac](https://downloads.tuxfamily.org/godotengine/4.0.1/Godot_v4.0.1-stable_macos.universal.zip)
+- [Linux](https://downloads.tuxfamily.org/godotengine/4.0.1/Godot_v4.0.1-stable_linux.x86_64.zip)
+
+### 加载 starter 项目
+
+我们提供了两个版本的代码库：
+- [一个 starter 项目，用于下载并跟随本教程](https://drive.google.com/file/d/1C7xd3TibJHlxFEJPBgBLpksgxrFZ3D8e/view?usp=share_link)
+- [项目的最终版本，用于对比和调试。](https://drive.google.com/file/d/1k-b2Bu7uIA6poApbouX4c3sq98xqogpZ/view?usp=share_link)
+
+要加载项目，在 Godot Project Manager 中点击 **Import**，导航到文件所在位置并加载 **project.godot** 文件。
+
+如果您按 F5 或在编辑器中运行，应该能够以人类模式玩这个游戏。这里有几个游戏实例在运行，这是因为我们希望利用许多并行环境来加速训练我们的 AI 智能体。
+
+### 安装 Godot RL Agents 插件
+
+Godot RL Agents 插件可以从 GitHub 仓库或通过编辑器中的 Godot Asset Lib 安装。
+
+首先点击 AssetLib 并搜索"rl"
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/godot1.png" alt="Godot">然后点击 Godot RL Agents，点击 Download，并取消勾选 LICENSE 和 README.md 文件。然后点击 install。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/godot2.png" alt="Godot">
+
+
+Godot RL Agents 插件现已下载至您的机器。现在点击 Project → Project settings 并启用该插件：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/godot3.png" alt="Godot">
+
+
+### 添加 AI 控制器
+
+我们现在想为游戏添加一个 AI 控制器。打开 player.tscn 场景，在左侧您应该能看到一个节点层级结构，如下所示：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/godot4.png" alt="Godot">
+
+右键点击 **Player** 节点并点击 **Add Child Node**。此处列出了许多节点，搜索 AIController3D 并创建它。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/godot5.png" alt="Godot">
+
+AI Controller 节点应已添加到场景树中，其旁边有一个滚动条。点击它以打开附加到 AIController 的脚本。Godot 游戏引擎使用一种名为 GDScript 的脚本语言，其语法与 Python 相似。该脚本包含需要实现的方法，以便使我们的 AI 控制器正常工作。
+
+```python
+#-- Methods that need implementing using the "extend script" option in Godot --#
+func get_obs() -> Dictionary:
+	assert(false, "the get_obs method is not implemented when extending from ai_controller")
+	return {"obs":[]}
+
+func get_reward() -> float:
+	assert(false, "the get_reward method is not implemented when extending from ai_controller")
+	return 0.0
+
+func get_action_space() -> Dictionary:
+	assert(false, "the get get_action_space method is not implemented when extending from ai_controller")
+	return {
+		"example_actions_continous" : {
+			"size": 2,
+			"action_type": "continuous"
+		},
+		"example_actions_discrete" : {
+			"size": 2,
+			"action_type": "discrete"
+		},
+		}
+
+func set_action(action) -> void:
+	assert(false, "the get set_action method is not implemented when extending from ai_controller")
+# -----------------------------------------------------------------------------#
+```
+
+为了实现这些方法，我们需要创建一个继承自 AIController3D 的类。这在 Godot 中很容易做到，称为“扩展（extending）”一个类。
+
+右键点击 AIController3D 节点并点击“Extend Script”，将新脚本命名为 `controller.gd`。您现在应该有一个几乎空白的脚本文件，如下所示：
+
+```python
+extends AIController3D
+
+# Called when the node enters the scene tree for the first time.
+func _ready():
+	pass # Replace with function body.
+
+# Called every frame. 'delta' is the elapsed time since the previous frame.
+func _process(delta):
+	pass
+```
+
+我们现在将实现缺失的 4 个方法，删除此代码，并将其替换为以下内容：
+
+```python
+extends AIController3D
+
+# Stores the action sampled for the agent's policy, running in python
+var move_action : float = 0.0
+
+func get_obs() -> Dictionary:
+	# get the balls position and velocity in the paddle's frame of reference
+	var ball_pos = to_local(_player.ball.global_position)
+	var ball_vel = to_local(_player.ball.linear_velocity)
+	var obs = [ball_pos.x, ball_pos.z, ball_vel.x/10.0, ball_vel.z/10.0]
+
+	return {"obs":obs}
+
+func get_reward() -> float:
+	return reward
+
+func get_action_space() -> Dictionary:
+	return {
+		"move_action" : {
+			"size": 1,
+			"action_type": "continuous"
+		},
+		}
+
+func set_action(action) -> void:
+	move_action = clamp(action["move_action"][0], -1.0, 1.0)
+```
+
+我们现在已定义了智能体的观察（observation），即球体在其局部坐标系中的位置和速度。我们还定义了智能体的动作空间（action space），这是一个从 -1 到 +1 的单个连续值。
+
+下一步是更新 Player 的脚本以使用来自 AIController 的动作，点击 player 节点旁边的滚动条编辑 Player 的脚本，将 `Player.gd` 处的代码更新为以下内容：
+
+```python
+extends Node3D
+
+@export var rotation_speed = 3.0
+@onready var ball = get_node("../Ball")
+@onready var ai_controller = $AIController3D
+
+func _ready():
+	ai_controller.init(self)
+
+func game_over():
+	ai_controller.done = true
+	ai_controller.needs_reset = true
+
+func _physics_process(delta):
+	if ai_controller.needs_reset:
+		ai_controller.reset()
+		ball.reset()
+		return
+
+	var movement : float
+	if ai_controller.heuristic == "human":
+		movement = Input.get_axis("rotate_anticlockwise", "rotate_clockwise")
+	else:
+		movement = ai_controller.move_action
+	rotate_y(movement*delta*rotation_speed)
+
+func _on_area_3d_body_entered(body):
+	ai_controller.reward += 1.0
+```
+
+我们现在需要在 Godot 中运行的游戏与在 Python 中训练的神经网络之间进行同步。Godot RL agents 提供了一个专门处理此任务的节点。打开 train.tscn 场景，右键点击根节点，然后点击“Add child node”。然后搜索“sync”并添加一个 Godot RL Agents Sync 节点。该节点负责处理 Python 与 Godot 之间的 TCP 通信。
+
+您可以在编辑器中实时运行训练，首先使用 `gdrl` 启动 Python 训练。
+
+在这个简单的示例中，合理的策略（policy）可以在几分钟内学习完成。您可能希望加速训练，点击 train 场景中的 Sync 节点，您将看到编辑器中暴露了一个“Speed Up”属性：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/godot6.png" alt="Godot">
+
+尝试将此属性设置为 8 以加速训练。这对于更复杂的环境（如下章我们将学习的多人 FPS 游戏）将是一个巨大的优势。
+
+### 导出模型
+
+[参考文档](https://github.com/edbeeching/godot_rl_agents/tree/main?tab=readme-ov-file#exporting-and-loading-your-trained-agent-in-onnx-format)
+
+暂时搁置 Godot 编辑器。我们需要使用终端运行一些命令来保存我们训练好的模型。
+
+Godot RL 库的最新版本为 Stable Baselines 3、rllib 和 CleanRL 训练框架提供了实验性的 onnx 模型支持。
+
+例如，让我们使用 Stable Baselines 3 作为框架。使用 [sb3 示例](https://github.com/edbeeching/godot_rl_agents/blob/main/examples/stable_baselines3_example.py)（[使用脚本的说明](https://github.com/edbeeching/godot_rl_agents/blob/main/docs/ADV_STABLE_BASELINES_3.md#train-a-model-from-scratch)）训练您的智能体，并启用选项 `--onnx_export_path=model.onnx`
+
+以下是执行该操作的命令行示例：
+
+```bash
+cd <....> # go into this Godot project directory
+python stable_baselines3_example.py --timesteps=100_000 --onnx_export_path=model.onnx --save_model_path=model.zip --save_checkpoint_frequency=20_000 --experiment_name=exp1
+```
+
+如果一切正常，您应该在终端看到如下打印的消息：
+
+```
+No game binary has been provided, please press PLAY in the Godot editor
+waiting for remote GODOT connection on port 11008
+```
+
+> 如果您在 stable_baselines3_example 脚本中遇到关于导入错误的失败："ImportError: cannot import name 'export_model_as_onnx' from 'godot_rl.wrappers.onnx.stable_baselines_export'"，请遵循 [此问题](https://github.com/edbeeching/godot_rl_agents/issues/203) 中的解答。现在回到 Godot 编辑器，点击右上角的 **PLAY** 按钮。点击后，游戏场景将弹出并显示 AI 训练过程。与此同时，终端将开始输出指标。等待训练完成，如果一切正常，你应该能在 Godot 项目目录中找到文件 `model.onnx`。
+
+### 在游戏中应用 AI！
+
+现在让我们将这个训练好的模型应用到游戏中！
+
+在 Godot 编辑器中，找到 `train.tscn` 中的 Sync 节点：
+
+*   从下拉菜单中将控制模式更改为 `Onnx Inference`
+*   将 `Onnx Model Path` 设置为模型文件名，在我们的案例中是 `model.onnx`
+
+要运行此游戏，我们需要 Godot 编辑器的 mono 版本（即 .NET 版本），你可以从 Godot 官方页面下载。我们还需要安装 [.NET](https://dotnet.microsoft.com/en-us/download)。
+
+第一次尝试时，你很可能会遇到错误。以下是帮助你解决这些错误的场景。
+
+1.  关于 `Invalid Call. Nonexistent function 'new' in base 'CSharpScript'` 的问题：[解决方案](https://github.com/edbeeching/godot_rl_agents/blob/main/docs/TROUBLESHOOTING.md)
+2.  MacOS 上关于 `onnxruntime` 的错误：[解决方案](https://github.com/microsoft/onnxruntime/issues/9707)
+
+### 还有更多内容！
+
+我们仅触及了 Godot RL Agents 所能实现功能的一小部分，该库包含自定义传感器和摄像头，以丰富可供智能体使用的信息。查看 [示例](https://github.com/edbeeching/godot_rl_agents_examples) 以了解更多！
+
+若要导出训练好的模型为 .onnx 格式，以便你可以直接从 Godot 运行推理而无需 Python 服务器，以及其他有用的训练选项，请查看 [高级 SB3 教程](https://github.com/edbeeching/godot_rl_agents/blob/main/docs/ADV_STABLE_BASELINES_3.md)。
+
+## 作者
+
+本节由 <a href="https://twitter.com/edwardbeeching">Edward Beeching</a> 撰写

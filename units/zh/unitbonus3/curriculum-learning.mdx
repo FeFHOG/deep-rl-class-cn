@@ -1,0 +1,54 @@
+# RL 的（Automatic）Curriculum Learning
+
+虽然本课程介绍的大多数 RL methods 在实践中表现良好，但有时仅靠这些方法仍会失败。例如：
+
+- 要学习的任务很难，需要**逐步掌握技能**（例如，要让双足 agent 学会穿越复杂障碍，它必须先学会站立，再学会行走，之后可能还要学会跳跃……）；
+- environment 中存在会影响难度的变化，而我们希望 agent 对这些变化保持 **robust（稳健）**。
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/bipedal.gif" alt="双足 agent"/>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/movable_creepers.gif" alt="可移动障碍"/>
+<figcaption> <a href="https://developmentalsystems.org/TeachMyAgent/">TeachMyAgent</a> </figcaption>
+</figure>
+
+在这些情况下，我们似乎需要为 RL agent 安排不同的任务，并以某种方式组织它们，让 agent 能够逐步掌握技能。这种方法称为 **Curriculum Learning（课程学习）**，通常意味着手工设计 curriculum（即按特定顺序组织的一组任务）。实践中，我们可以控制 environment 的生成方式或 initial states（初始状态），也可以使用 Self-Play 并控制提供给 RL agent 的对手等级。
+
+由于设计这种 curriculum 并不总是容易，**Automatic Curriculum Learning（ACL，自动课程学习）领域致力于设计能够学会组织任务的方法，以最大化 RL agent 的表现**。Portelas 等人将 ACL 定义为：
+
+> ……一类能够自动调整训练数据分布的机制；它通过学习如何根据 RL agent 的能力选择学习情境来实现这种调整。
+>
+
+例如，OpenAI 使用了 **Domain Randomization（领域随机化）**（即对 environment 施加随机变化），让机械手学会解 Rubik’s Cube。
+
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/dr.jpg" alt="Domain Randomization 示意图"/>
+<figcaption> <a href="https://openai.com/blog/solving-rubiks-cube/">OpenAI - 使用机械手解决 Rubik’s Cube</a></figcaption>
+</figure>
+
+最后，你可以通过控制 environment variations（环境变化），甚至亲手绘制地形，来测试 <a href="https://huggingface.co/spaces/flowers-team/Interactive_DeepRL_Demo">TeachMyAgent</a> benchmark（基准）中已训练 agent 的 robustness 👇
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/demo.png" alt="演示"/>
+<figcaption> <a href="https://huggingface.co/spaces/flowers-team/Interactive_DeepRL_Demo">https://huggingface.co/spaces/flowers-team/Interactive_DeepRL_Demo</a></figcaption>
+</figure>
+
+
+## 延伸阅读
+
+如需更多信息，推荐查看以下资源：
+
+### 领域概览
+
+- [Automatic Curriculum Learning For Deep RL：简短综述](https://arxiv.org/pdf/2003.04664.pdf)
+- [Reinforcement Learning 的 Curriculum](https://lilianweng.github.io/posts/2020-01-29-curriculum-rl/)
+
+### 近期方法
+
+- [使用基于 Regret 的 Environment Design 演化 Curriculum](https://arxiv.org/abs/2203.01302)
+- [通过 Constrained Optimal Transport 进行 Curriculum Reinforcement Learning](https://proceedings.mlr.press/v162/klink22a.html)
+- [Prioritized Level Replay](https://arxiv.org/abs/2010.03934)
+
+## 作者
+
+本节由 <a href="https://twitter.com/ClementRomac"> Cl茅ment Romac </a> 编写。

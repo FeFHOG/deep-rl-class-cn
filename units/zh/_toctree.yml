@@ -1,0 +1,260 @@
+- title: 单元 0. 欢迎来到本课程
+  sections:
+  - local: unit0/introduction
+    title: 欢迎来到本课程 🤗
+  - local: unit0/setup
+    title: 环境搭建
+  - local: unit0/discord101
+    title: Discord 101
+- title: 单元 1. 深度强化学习导论
+  sections:
+  - local: unit1/introduction
+    title: 简介
+  - local: unit1/what-is-rl
+    title: 什么是强化学习？
+  - local: unit1/rl-framework
+    title: 强化学习框架
+  - local: unit1/tasks
+    title: 任务类型
+  - local: unit1/exp-exp-tradeoff
+    title: 探索与利用的权衡
+  - local: unit1/two-methods
+    title: 解决强化学习问题的两种主要方法
+  - local: unit1/deep-rl
+    title: 深度强化学习中的“深度”
+  - local: unit1/summary
+    title: 总结
+  - local: unit1/glossary
+    title: 术语表
+  - local: unit1/hands-on
+    title: 动手实践
+  - local: unit1/quiz
+    title: 测验
+  - local: unit1/conclusion
+    title: 结论
+  - local: unit1/additional-readings
+    title: 延伸阅读
+- title: Bonus Unit 1. 使用 Huggy 学习深度强化学习导论
+  sections:
+  - local: unitbonus1/introduction
+    title: 简介
+  - local: unitbonus1/how-huggy-works
+    title: Huggy 是如何工作的？
+  - local: unitbonus1/train
+    title: 训练 Huggy
+  - local: unitbonus1/play
+    title: 与 Huggy 互动
+  - local: unitbonus1/conclusion
+    title: 结论
+- title: Live 1. 课程运作方式、问答以及与 Huggy 互动
+  sections:
+  - local: live1/live1
+    title: Live 1. 课程运作方式、问答以及与 Huggy 互动 🐶
+- title: 单元 2. Q-Learning 导论
+  sections:
+  - local: unit2/introduction
+    title: 简介
+  - local: unit2/what-is-rl
+    title: 什么是 RL？简短回顾
+  - local: unit2/two-types-value-based-methods
+    title: 基于值方法的两种类型
+  - local: unit2/bellman-equation
+    title: Bellman equation（贝尔曼方程），简化我们的价值估计
+  - local: unit2/mc-vs-td
+    title: 蒙特卡洛方法与时序差分学习
+  - local: unit2/mid-way-recap
+    title: 中途回顾
+  - local: unit2/mid-way-quiz
+    title: 中途测验
+  - local: unit2/q-learning
+    title: 介绍 Q-Learning
+  - local: unit2/q-learning-example
+    title: 一个 Q-Learning 示例
+  - local: unit2/q-learning-recap
+    title: Q-Learning 回顾
+  - local: unit2/glossary
+    title: 术语表
+  - local: unit2/hands-on
+    title: 动手实践
+  - local: unit2/quiz2
+    title: Q-Learning 测验
+  - local: unit2/conclusion
+    title: 结论
+  - local: unit2/additional-readings
+    title: 延伸阅读
+- title: 单元 3. 使用 Atari 游戏进行 Deep Q-Learning
+  sections:
+  - local: unit3/introduction
+    title: 简介
+  - local: unit3/from-q-to-dqn
+    title: 从 Q-Learning 到 Deep Q-Learning
+  - local: unit3/deep-q-network
+    title: 深度 Q 网络 (DQN)
+  - local: unit3/deep-q-algorithm
+    title: 深度 Q 算法
+  - local: unit3/glossary
+    title: 术语表
+  - local: unit3/hands-on
+    title: 动手实践
+  - local: unit3/quiz
+    title: 测验
+  - local: unit3/conclusion
+    title: 结论
+  - local: unit3/additional-readings
+    title: 延伸阅读
+- title: Bonus Unit 2. 使用 Optuna 进行自动超参数调优
+  sections:
+  - local: unitbonus2/introduction
+    title: 简介
+  - local: unitbonus2/optuna
+    title: Optuna
+  - local: unitbonus2/hands-on
+    title: 动手实践
+- title: 单元 4. 使用 PyTorch 进行 Policy Gradient
+  sections:
+  - local: unit4/introduction
+    title: 简介
+  - local: unit4/what-are-policy-based-methods
+    title: 什么是基于策略的方法？
+  - local: unit4/advantages-disadvantages
+    title: 策略梯度方法的优缺点
+  - local: unit4/policy-gradient
+    title: 深入探讨策略梯度
+  - local: unit4/pg-theorem
+    title: (可选) 策略梯度定理
+  - local: unit4/glossary
+    title: 术语表
+  - local: unit4/hands-on
+    title: 动手实践
+  - local: unit4/quiz
+    title: 测验
+  - local: unit4/conclusion
+    title: 结论
+  - local: unit4/additional-readings
+    title: 延伸阅读
+- title: 单元 5. Unity ML-Agents 导论
+  sections:
+  - local: unit5/introduction
+    title: 简介
+  - local: unit5/how-mlagents-works
+    title: ML-Agents 是如何工作的？
+  - local: unit5/snowball-target
+    title: SnowballTarget 环境
+  - local: unit5/pyramids
+    title: Pyramids 环境
+  - local: unit5/curiosity
+    title: （可选）深度强化学习中的好奇心是什么？
+  - local: unit5/hands-on
+    title: 动手实践
+  - local: unit5/bonus
+    title: 附加内容。学习使用 Unity 和 MLAgents 创建自己的环境
+  - local: unit5/quiz
+    title: 测验
+  - local: unit5/conclusion
+    title: 结论
+- title: 第 6 单元：使用机器人环境的 Actor-Critic 方法
+  sections:
+  - local: unit6/introduction
+    title: 简介
+  - local: unit6/variance-problem
+    title: Reinforce 中的方差问题
+  - local: unit6/advantage-actor-critic
+    title: 优势 Actor-Critic (A2C)
+  - local: unit6/hands-on
+    title: 使用 Panda-Gym 🤖 机器人仿真实现优势 Actor-Critic (A2C)
+  - local: unit6/quiz
+    title: 测验
+  - local: unit6/conclusion
+    title: 结论
+  - local: unit6/additional-readings
+    title: 延伸阅读
+- title: 第 7 单元：多智能体介绍与 AI 对战 AI
+  sections:
+  - local: unit7/introduction
+    title: 简介
+  - local: unit7/introduction-to-marl
+    title: 多智能体强化学习 (MARL) 简介
+  - local: unit7/multi-agent-setting
+    title: 设计多智能体系统
+  - local: unit7/self-play
+    title: 自我对弈
+  - local: unit7/hands-on
+    title: 让我们训练足球队击败同学们的队伍（AI 对战 AI）
+  - local: unit7/quiz
+    title: 测验
+  - local: unit7/conclusion
+    title: 结论
+  - local: unit7/additional-readings
+    title: 延伸阅读
+- title: 第 8 单元 第一部分：近端策略优化 (PPO)
+  sections:
+  - local: unit8/introduction
+    title: 简介
+  - local: unit8/intuition-behind-ppo
+    title: PPO 背后的直觉
+  - local: unit8/clipped-surrogate-objective
+    title: 引入Clipped Surrogate Objective（截断替代目标函数）
+  - local: unit8/visualize
+    title: 可视化Clipped Surrogate Objective（截断替代目标函数）
+  - local: unit8/hands-on-cleanrl
+    title: 使用 CleanRL 实现 PPO
+  - local: unit8/conclusion
+    title: 结论
+  - local: unit8/additional-readings
+    title: 延伸阅读
+- title: 第 8 单元 第二部分：使用 Doom 的近端策略优化 (PPO)
+  sections:
+  - local: unit8/introduction-sf
+    title: 简介
+  - local: unit8/hands-on-sf
+    title: 使用 Sample Factory 和 Doom 实现 PPO
+  - local: unit8/conclusion-sf
+    title: 结论
+- title: 附加单元 3：强化学习的进阶主题
+  sections:
+  - local: unitbonus3/introduction
+    title: 简介
+  - local: unitbonus3/model-based
+    title: 基于模型的强化学习
+  - local: unitbonus3/offline-online
+    title: 离线与在线强化学习
+  - local: unitbonus3/generalisation
+    title: 泛化强化学习
+  - local: unitbonus3/rlhf
+    title: 基于人类反馈的强化学习
+  - local: unitbonus3/decision-transformers
+    title: 决策变换器与离线强化学习
+  - local: unitbonus3/language-models
+    title: 强化学习中的语言模型
+  - local: unitbonus3/curriculum-learning
+    title: 强化学习的（自动）课程学习
+  - local: unitbonus3/envs-to-try
+    title: 值得尝试的有趣环境
+  - local: unitbonus3/learning-agents
+    title: Unreal Learning Agents 简介
+  - local: unitbonus3/godotrl
+    title: Godot RL 简介
+  - local: unitbonus3/student-works
+    title: 学生项目
+  - local: unitbonus3/rl-documentation
+    title: RL 文档简要介绍
+- title: 附加单元 5：使用 Godot RL Agents 进行模仿学习
+  sections:
+  - local: unitbonus5/introduction
+    title: 简介
+  - local: unitbonus5/the-environment
+    title: 环境
+  - local: unitbonus5/getting-started
+    title: 开始
+  - local: unitbonus5/train-our-robot
+    title: 训练我们的机器人
+  - local: unitbonus5/customize-the-environment
+    title: （可选）自定义环境
+  - local: unitbonus5/conclusion
+    title: 结论
+- title: 认证与祝贺
+  sections:
+  - local: communication/conclusion
+    title: 祝贺
+  - local: communication/certification
+    title: 获取结业证书

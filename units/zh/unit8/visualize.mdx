@@ -1,0 +1,64 @@
+# 可视化截断的代理目标函数
+
+别担心。**如果现在觉得这很难处理是很正常的**。但我们来看看这个Clipped Surrogate Objective Function（截断替代目标函数）长什么样，这将有助于你更好地理解其中发生了什么。
+
+<figure class="image table text-center m-0 w-full">
+  <img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/recap.jpg" alt="PPO"/>
+  <figcaption><a href="https://fse.studenttheses.ub.rug.nl/25709/1/mAI_2021_BickD.pdf">Daniel Bick 撰写的《Towards Delivering a Coherent Self-Contained Explanation of Proximal Policy Optimization》一文中的表格</a></figcaption>
+</figure>
+
+我们有六种不同的情况。首先请记住，我们在截断目标（clipped objective）和未截断目标（unclipped objective）之间取最小值。
+
+## 情况 1 和 2：比率在范围内
+
+在情况 1 和 2 中，**由于比率在范围内，因此不适用截断** \\( [1 - \epsilon, 1 + \epsilon] \\)
+
+在情况 1 中，我们有一个正的优势（positive advantage）：**该动作优于该状态下所有动作的平均值**。因此，我们应该鼓励当前的策略增加在该状态下采取该动作的概率。
+
+由于比率在区间内，**我们可以增加策略在该状态下采取该动作的概率**。
+
+在情况 2 中，我们有一个负的优势（negative advantage）：该动作劣于该状态下所有动作的平均值。因此，我们应该阻止当前策略在该状态下采取该动作。
+
+由于比率在区间内，**我们可以降低策略在该状态下采取该动作的概率**。
+
+## 情况 3 和 4：比率低于范围
+<figure class="image table text-center m-0 w-full">
+  <img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/recap.jpg" alt="PPO"/>
+  <figcaption><a href="https://fse.studenttheses.ub.rug.nl/25709/1/mAI_2021_BickD.pdf">Daniel Bick 撰写的《Towards Delivering a Coherent Self-Contained Explanation of Proximal Policy Optimization》一文中的表格</a></figcaption>
+</figure>
+
+如果概率比率低于 \\( [1 - \epsilon] \\)，那么在该状态下采取该动作的概率比旧策略低得多。
+
+如果像情况 3 那样，优势估计值为正（A>0），那么**你希望增加在该状态下采取该动作的概率**。
+
+但如果像情况 4 那样，优势估计值为负，**我们不想进一步降低**在该状态下采取该动作的概率。因此，梯度等于 0（因为我们处于一条直线上），所以我们不更新权重。
+
+## 情况 5 和 6：比率高于范围
+<figure class="image table text-center m-0 w-full">
+  <img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/recap.jpg" alt="PPO"/>
+  <figcaption><a href="https://fse.studenttheses.ub.rug.nl/25709/1/mAI_2021_BickD.pdf">Daniel Bick 撰写的《Towards Delivering a Coherent Self-Contained Explanation of Proximal Policy Optimization》一文中的表格</a></figcaption>
+</figure>
+
+如果概率比率高于 \\( [1 + \epsilon] \\)，那么当前策略在该状态下采取该动作的概率比旧策略**高得多**。
+
+如果像情况 5 那样，优势为正，**我们不想变得过于贪婪**。当前策略在该状态下采取该动作的概率已经比旧策略高。因此，梯度等于 0（因为我们处于一条直线上），所以我们不更新权重。
+
+如果像情况 6 那样，优势为负，我们希望降低在该状态下采取该动作的概率。
+
+所以总结一下，**我们仅使用未截断的目标部分来更新策略**。当最小值是截断的目标部分时，我们不更新策略权重，因为梯度将等于 0。
+
+因此，我们仅在以下情况下更新策略：
+- 我们的比率在范围内 \\( [1 - \epsilon, 1 + \epsilon] \\)
+- 我们的比率在范围外，但**优势导致更接近该范围**
+    - 比率低于范围但优势 > 0
+    - 比率高于范围但优势 < 0
+
+**你可能会疑惑，为什么当最小值是截断比率时，梯度为 0。** 当比率被截断时，此处的导数不是 \\( r_t(\theta) * A_t \\) 的导数，而是 \\( (1 - \epsilon)* A_t\\) 或 \\( (1 + \epsilon)* A_t\\) 的导数，两者均等于 0。
+
+总结一下，得益于这个Clipped Surrogate Objective（截断替代目标），**我们限制了当前策略相对于旧策略的变化范围。** 因为我们移除了概率比率移出该区间的激励，因为截断操作会迫使梯度变为 0。如果比率大于 \\( 1 + \epsilon \\) 或小于 \\( 1 - \epsilon \\)，梯度将等于 0。
+
+PPO Actor-Critic 风格的最终Clipped Surrogate Objective Loss（截断替代目标损失）如下所示，它是Clipped Surrogate Objective（截断替代目标函数）、价值损失函数和熵奖励（Entropy bonus）的组合：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/ppo-objective.jpg" alt="PPO objective 示意图"/>
+
+这相当复杂。请花时间通过查看表格和图表来理解这些情况。**你必须理解为什么这是合理的。** 如果你想深入了解，最好的资源是 Daniel Bick 的文章 ["Towards Delivering a Coherent Self-Contained Explanation of Proximal Policy Optimization" by Daniel Bick, especially part 3.4](https://fse.studenttheses.ub.rug.nl/25709/1/mAI_2021_BickD.pdf)。

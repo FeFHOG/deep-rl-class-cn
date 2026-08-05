@@ -1,0 +1,18 @@
+# 阶段小结 [[mid-way-recap]]
+
+在深入学习 Q-Learning 之前，让我们总结一下刚才学到的内容。
+
+value-based function（基于价值的函数）有两种：
+
+- State-value function（状态价值函数）：输出**agent 从给定 state 开始、并从此始终遵循 policy 行动**时的 expected return（期望回报）。
+- Action-value function（动作价值函数）：输出**agent 从给定 state 开始、在该 state 采取给定 action**，之后始终遵循 policy 行动时的 expected return。
+- 在 value-based methods 中，我们不直接学习 policy，**而是手动定义 policy**并学习 value function。如果得到了 optimal value function（最优价值函数），也就**得到了 optimal policy（最优策略）。**
+
+更新 value function 的方法有两种：
+
+- 使用 *Monte Carlo method（蒙特卡洛方法）*时，我们根据一个完整 episode 更新 value function，因此会**使用该 episode 的实际 discounted return（折扣回报）。**
+- 使用 *TD Learning method（时序差分学习方法）*时，我们根据一个 step 更新 value function，用一种称为 TD target（TD 目标）的**估计回报替代未知的 \\(G_t\\)**。
+
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/summary-learning-mtds.jpg" alt="小结"/>
+

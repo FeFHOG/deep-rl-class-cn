@@ -1,0 +1,51 @@
+# 训练我们的机器人
+
+<Tip>
+在开始训练前，我们首先需要在安装 Godot RL Agents 的同一个 venv / conda 环境中安装 <a href="https://imitation.readthedocs.io/en/latest/getting-started/installation.html">imitation</a> 库，运行：<code>pip install imitation</code>
+</Tip>
+
+### 从 Godot RL Repository 下载一份 [imitation learning](https://github.com/edbeeching/godot_rl_agents/blob/main/examples/sb3_imitation.py) 脚本。
+
+### 使用以下参数开始训练：
+
+```python
+sb3_imitation.py --env_path="path_to_ILTutorial_executable" --bc_epochs=100 --gail_timesteps=1450000 --demo_files "path_to_expert_demos.json" --n_parallel=4 --speedup=20 --onnx_export_path=model.onnx --experiment_name=ILTutorial
+```
+
+**将 env path 设置为导出的游戏路径，并把 demo files path 设置为录制好的 demos 路径。如果有多个 demo 文件，请用空格分隔，例如 `--demo_files demos.json demos2.json`。**
+
+你也可以为 `--gail_timesteps` 设置一个很大的 timesteps（时间步）数，然后用 `CTRL+C` 手动停止训练。我采用了这种方式，在 reward 开始接近 3 时停止训练，当时的记录为 `total_timesteps | 1.38e+06`。在我的 PC 上使用 CPU 训练，这一过程约耗时 41 分钟，BC pre-training（BC 预训练）约耗时 5.5 分钟。
+
+若要在训练期间观察 environment，请添加 `--viz` 参数。在 BC 训练期间，env 会保持冻结，因为该阶段除了读取 observation space（观测空间）和 action space（动作空间）的部分信息外并不使用 env。在 GAIL 训练阶段，env rendering（渲染）会持续更新。
+
+下图展示了通过 [tensorboard](https://github.com/edbeeching/godot_rl_agents/blob/main/docs/TRAINING_STATISTICS.md) 查看日志时得到的 `ep_rew_mean` 和 `ep_rew_wrapped_mean` 统计数据。可以看到，在本例中两者非常接近：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit13/training_results.png" alt="训练结果"/>
+
+
+<Tip>
+你可以在开始训练位置的相对路径 `logs/ILTutorial` 中找到日志。如果要进行多次训练，请在每次运行之间修改 `--experiment_name` 参数。
+</Tip>
+
+尽管设置 env rewards 对此处的训练并非必需，而且训练过程也不会使用它们，我们仍实现了一个简单的 sparse reward（稀疏奖励）来追踪任务是否成功。掉出地图、落入水中或陷阱时执行 `reward += -1`；启用拉杆、收集钥匙和打开宝箱则分别执行一次 `reward += 1`。如果 `ep_rew_mean` 接近 3，说明结果不错。`ep_rew_wrapped_mean` 是来自 GAIL discriminator（判别器）的 reward，它并不能直接说明 agent 在解决 environment 方面有多成功。
+
+### 测试训练好的 agent
+
+训练结束后，你会在启动训练脚本的文件夹中找到 `model.onnx` 文件（也可以在训练后期的控制台日志中找到 `.onnx` 文件的完整路径）。**将其复制到 Godot 游戏项目文件夹中。**
+
+### 打开 ONNX inference scene
+
+与 demo record scene 一样，这个场景只使用一份关卡实例。它的 `Sync` 节点 mode 也设置为 `Onnx Inference`。
+
+**点击 `Sync` 节点，将 `Onnx Model Path` 属性设置为 `model.onnx`。**
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit13/onnx_inference_scene.jpg" alt="ONNX inference 场景"/>
+
+**按 F6 启动场景，看看 agent 学到了什么！**
+
+训练后 agent 的视频：
+<video src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit13/onnx_inference_test.mp4" type="video/mp4" controls autoplay loop mute />
+
+看来 agent 能够从两个位置（左侧平台或右侧平台）收集钥匙，并且很好地复现了录制的行为。**如果你也得到了类似结果，做得好，你已经成功完成本教程！** 🏆👏
+
+如果结果差异很大，请注意，录制 demos 的数量和质量都会影响最终结果。你可以调整 BC/GAIL 阶段的 steps（步数），也可以修改 Python 脚本中的 hyperparameters（超参数），这些方法都有可能改善结果。此外，不同次运行之间本身也存在一定差异，因此即使设置完全相同，结果有时也会略有不同。

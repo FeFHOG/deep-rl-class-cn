@@ -1,0 +1,57 @@
+# SnowballTarget 环境
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit7/snowballtarget.gif" alt="SnowballTarget"/>
+
+SnowballTarget 是我们在 Hugging Face 使用 [Kay Lousberg](https://kaylousberg.com/) 的素材创建的环境。如果你**想学习使用 Unity 并创建自己的环境**，本单元末尾还提供了一个选修章节。
+
+## Agent 的目标
+
+你要训练的第一个 agent 叫作小熊 Julien 🐻。Julien 要学习**用雪球击中目标**。
+
+这个环境的目标是让 Julien 在有限时间（1000 个 timestep）内**击中尽可能多的目标**。为此，它必须**移动到相对于目标的合适位置并发射雪球**。
+
+此外，为避免“雪球刷屏”（也就是每个 timestep 都发射雪球），**Julien 具有一个 cooldown（冷却）系统**（每次发射后必须等待 0.5 秒才能再次发射）。
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit7/cooloffsystem.gif" alt="冷却系统"/>
+<figcaption>Agent 必须等待 0.5 秒，才能再次发射雪球</figcaption>
+</figure>
+
+## Reward function 与 reward engineering 问题
+
+Reward function 很简单：**每当 agent 的雪球击中目标时，环境就会给出 +1 reward**。由于 agent 的目标是最大化 expected cumulative reward，**它会尽可能击中更多目标**。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit7/snowballtarget_reward.png" alt="Reward 系统"/>
+
+我们当然可以设计更复杂的 reward function（例如加入 penalty，促使 agent 更快行动）。但设计环境时，需要避免 *reward engineering（奖励工程）问题*，也就是为了强迫 agent 按预想方式行动而把 reward function 设计得过于复杂。
+为什么？因为这样做时，**你可能会错过 agent 原本能在更简单的 reward function 下发现的有趣策略**。
+
+对应的代码如下：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit7/snowballtarget-reward-code.png" alt="Reward"/>
+
+
+## Observation space
+
+在 observation 方面，我们不使用普通视觉（frame），而是**使用 raycast（射线检测）**。
+
+你可以把 raycast 想象成激光：它能够检测自己是否穿过某个物体。
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit5/raycasts.png" alt="Raycasts"/>
+<figcaption>来源：<a href="https://github.com/Unity-Technologies/ml-agents">ML-Agents 文档</a></figcaption>
+</figure>
+
+
+在这个环境中，agent 拥有多组 raycast：
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit7/snowball_target_raycasts.png" alt="Raycasts"/>
+
+除了 raycast，agent 还会获得一个表示“我能否发射”的 bool 值作为 observation。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit7/snowballtarget-obs-code.png" alt="Observation"/>
+
+## Action space
+
+Action space 是离散的：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit7/snowballtarget_action_space.png" alt="Action space"/>

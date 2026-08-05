@@ -1,0 +1,84 @@
+# Q-Learning 示例 [[q-learning-example]]
+
+为了更好地理解 Q-Learning，我们来看一个简单示例：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/Maze-Example-2.jpg" alt="迷宫示例"/>
+
+- 你是一只身处这个小迷宫的老鼠。每次都**从同一个起点开始。**
+- 目标是**吃到右下角那一大堆奶酪**，同时避开毒药。毕竟，谁会不喜欢奶酪呢？
+- 如果吃到毒药、**吃到那一大堆奶酪**，或移动超过五步，episode（情节）就会结束。
+- learning rate（学习率）为 0.1
+- discount rate（折扣率，gamma）为 0.99
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/q-ex-1.jpg" alt="迷宫示例"/>
+
+
+reward function（奖励函数）的规则如下：
+
+- **+0：**到达没有奶酪的 state。
+- **+1：**到达有一小块奶酪的 state。
+- **+10：**到达有一大堆奶酪的 state。
+- **-10：**到达有毒药的 state，并因此死亡。
+- **+0：**移动超过五步。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/q-ex-2.jpg" alt="迷宫示例"/>
+
+为了把 agent 训练出 optimal policy（最优策略，即先向右、再向右、然后向下），**我们将使用 Q-Learning 算法**。
+
+## 第 1 步：初始化 Q-table [[step1]]
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/Example-1.jpg" alt="迷宫示例"/>
+
+目前，**Q-table 还没有用**；我们需要**使用 Q-Learning 算法训练 Q-function。**
+
+下面演示 2 个训练 timestep（时间步）：
+
+训练 timestep 1：
+
+## 第 2 步：使用 Epsilon Greedy Strategy（ε-greedy 策略）选择 action [[step2]]
+
+因为 epsilon 很大（= 1.0），所以我随机选择一个 action。在这个例子中，我向右移动。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/q-ex-3.jpg" alt="迷宫示例"/>
+
+
+## 第 3 步：执行 action At，获得 Rt+1 和 St+1 [[step3]]
+
+向右移动后，我吃到一小块奶酪，因此 \\(R_{t+1} = 1\\)，并进入一个新 state。
+
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/q-ex-4.jpg" alt="迷宫示例"/>
+
+
+## 第 4 步：更新 Q(St, At) [[step4]]
+
+现在可以使用公式更新 \\(Q(S_t, A_t)\\)。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/q-ex-5.jpg" alt="迷宫示例"/>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/Example-4.jpg" alt="迷宫示例"/>
+
+训练 timestep 2：
+
+## 第 2 步：使用 Epsilon Greedy Strategy 选择 action [[step2-2]]
+
+**由于 epsilon=0.99 仍然很大，我再次随机选择一个 action**。（注意，我们稍微减小了 epsilon，因为随着训练推进，希望 exploration 越来越少。）
+
+我选择了“向下”这个 action。**这不是一个好的 action，因为它会让我走向毒药。**
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/q-ex-6.jpg" alt="迷宫示例"/>
+
+
+## 第 3 步：执行 action At，获得 Rt+1 和 St+1 [[step3-3]]
+
+因为吃到了毒药，**我得到 \\(R_{t+1} = -10\\)，然后死亡。**
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/q-ex-7.jpg" alt="迷宫示例"/>
+
+## 第 4 步：更新 Q(St, At) [[step4-4]]
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/q-ex-8.jpg" alt="迷宫示例"/>
+
+由于已经死亡，我们开始一个新的 episode。不过，从这里可以看到，**仅仅经过两个 exploration step，agent 就变得更聪明了。**
+
+随着我们继续在 environment 中进行 exploration 与 exploitation，并使用 TD target 更新 Q-value，**Q-table 给出的近似会越来越准确。训练结束时，我们将得到 optimal Q-function 的一个估计。**
+

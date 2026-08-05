@@ -1,0 +1,28 @@
+# 任务类型 [[tasks]]
+
+task（任务）是 Reinforcement Learning 问题的一个**具体实例**。任务可分为两类：**episodic（情节式）**和 **continuing（持续式）**。
+
+## Episodic task（情节式任务） [[episodic-task]]
+
+这种任务有起点和终点**（terminal state，终止状态），因而形成一个 episode（情节）**：由 State、Action、Reward 和新 State 构成的序列。
+
+以 Super Mario Bros 为例：一个 episode 从新关卡开始，在**角色死亡或到达关卡终点时结束。**
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/mario.jpg" alt="Mario">
+<figcaption>一个新 episode 的开始。
+</figcaption>
+</figure>
+
+
+## Continuing tasks（持续式任务） [[continuing-tasks]]
+
+这类任务会一直持续下去（**没有 terminal state**）。在这种情况下，agent 必须**一边与 environment 交互，一边学习如何选择最佳 action。**
+
+自动进行股票交易的 agent 就是一个例子。这项任务没有起点和 terminal state。**agent 会持续运行，直到我们决定将它停止。**
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/stock.jpg" alt="股票市场" width="100%">
+
+回顾一下：
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/tasks.jpg" alt="任务类型回顾" width="100%">
+

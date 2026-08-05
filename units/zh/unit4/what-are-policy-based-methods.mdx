@@ -1,0 +1,42 @@
+# 什么是 Policy-based methods？
+
+Reinforcement Learning 的主要目标是**找到能够最大化 expected cumulative reward 的 optimal Policy \\(\pi^{*}\\)**。
+这是因为 Reinforcement Learning 建立在 *reward hypothesis（奖励假设）*之上：**所有目标都可以描述为最大化 expected cumulative reward。**
+
+例如，在足球比赛中（两个单元之后你会在其中训练 agent），目标是赢得比赛。在 Reinforcement Learning 中，我们可以把这个目标描述为：
+**最大化攻入对方球门的进球数**（球越过球门线），同时**最小化被攻入己方球门的进球数**。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit6/soccer.jpg" alt="足球" />
+
+## Value-based、Policy-based 与 Actor-Critic methods
+
+在第一单元中，我们介绍了两种寻找（更多时候是近似）optimal Policy \\(\pi^{*}\\) 的方法。
+
+- 在 *Value-based methods* 中，我们学习 value function。
+  - 核心思想是：optimal value function 会导出 optimal Policy \\(\pi^{*}\\)。
+  - 我们的目标是**最小化 predicted value 与 target value 之间的 loss**，从而近似真正的 action-value function。
+  - 虽然我们也有 Policy，但它是隐式的，因为**它直接由 value function 生成**。例如，在 Q-Learning 中，我们使用了 (epsilon-)greedy Policy。
+
+- 与之相对，在 *Policy-based methods* 中，我们无需学习 value function，而是直接学习并近似 \\(\pi^{*}\\)。
+  - 核心思想是**将 Policy 参数化**。例如，使用 Neural Network \\(\pi_\theta\\) 时，Policy 会输出 action 的 probability distribution（即 stochastic Policy，随机策略）。
+  - <img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit6/stochastic_policy.png" alt="Stochastic Policy" />
+  - 此时的目标是**使用 gradient ascent（梯度上升）最大化 parameterized Policy 的表现**。
+  - 为此，我们控制参数 \\(\theta\\)，该参数会影响某个 state 下 action 的分布。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit6/policy_based.png" alt="Policy-based" />
+
+- 下一次，我们将学习 *Actor-Critic* method，它结合了 Value-based 与 Policy-based methods。
+
+因此，借助 Policy-based methods，我们可以直接优化 Policy \\(\pi_\theta\\)，使其输出能够带来最佳 cumulative return 的 action probability distribution \\(\pi_\theta(a|s)\\)。
+为此，我们定义 objective function（目标函数）\\(J(\theta)\\)，也就是 expected cumulative reward，并且**希望找到使该 objective function 最大化的 \\(\theta\\) 值**。
+
+## Policy-based 与 Policy Gradient methods 的区别
+
+本单元要学习的 Policy Gradient methods 是 Policy-based methods 的一个子类。Policy-based methods 的优化通常是 *on-policy（同策略）*的，因为每次更新只使用**最新版本** \\(\pi_\theta\\) 所收集的数据（trajectory）。
+
+这两类方法的区别，**在于如何优化参数** \\(\theta\\)：
+
+- 在 *Policy-based methods* 中，我们直接搜索 optimal Policy。可以利用 hill climbing（爬山法）、simulated annealing（模拟退火）或 evolution strategies（进化策略）等技术，通过最大化 objective function 的局部近似来**间接**优化参数 \\(\theta\\)。
+- *Policy Gradient methods* 是 Policy-based methods 的子类，同样直接搜索 optimal Policy。但它**直接**优化参数 \\(\theta\\)，具体方法是对 objective function \\(J(\theta)\\) 的表现执行 gradient ascent。
+
+在深入了解 Policy Gradient methods 的工作方式（objective function、Policy Gradient Theorem、gradient ascent 等）之前，先来看看 Policy-based methods 的优缺点。

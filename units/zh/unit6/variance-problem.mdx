@@ -1,0 +1,31 @@
+# Reinforce 中的 Variance 问题 [[the-problem-of-variance-in-reinforce]]
+
+在 Reinforce 中，我们希望**按照 trajectory（轨迹）的 return 高低，成比例地提高该 trajectory 中各 action 的概率**。
+
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit8/pg.jpg"  alt="Reinforce"/>
+
+- 如果 **return 很高**，我们就会**提高**这些 (state, action) 组合的概率。
+- 反之，如果 **return 很低**，就会**降低**这些 (state, action) 组合的概率。
+
+这个 return \\(R(\tau)\\) 通过 *Monte-Carlo sampling（蒙特卡洛采样）*计算。我们收集一条 trajectory 并计算 discounted return（折扣回报），**然后用这个分数提高或降低该 trajectory 中每个已执行 action 的概率**。如果 return 很好，就会提高所有 action 被选中的可能性，从而对它们进行“reinforced”。
+
+\\(R(\tau) = R_{t+1} + \gamma R_{t+2} + \gamma^2 R_{t+3} + ...\\)
+
+这种方法的优点是**它没有 bias。因为我们没有估计 return**，而是直接使用实际获得的真实 return。
+
+由于 environment 的 stochasticity（随机性）（episode 中的随机事件）和 policy 的 stochasticity，**不同 trajectory 可能产生不同 return，进而导致较高的 variance**。因此，即使 starting state 相同，也可能得到截然不同的 return。
+正因如此，**从同一 state 出发时，不同 episode 的 return 可能存在显著差异**。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit8/variance.jpg" alt="方差"/>
+
+解决办法是**使用大量 trajectories 来缓解 variance，希望单条 trajectory 引入的 variance 在汇总后被削弱，从而得到对 return 的“真实”估计。**
+
+但大幅增加 batch size（批大小）会**降低 sample efficiency（样本效率）**。因此，我们还需要寻找其他降低 variance 的机制。
+
+---
+如果你想深入了解 Deep Reinforcement Learning 中 variance 与 bias 的权衡问题，可以阅读以下文章：
+- [理解（深度）强化学习中的偏差／方差权衡](https://blog.mlreview.com/making-sense-of-the-bias-variance-trade-off-in-deep-reinforcement-learning-79cf1e83d565)
+- [强化学习中的偏差—方差权衡](https://www.endtoend.ai/blog/bias-variance-tradeoff-in-reinforcement-learning/)
+- [Policy gradients 中的高方差](https://balajiai.github.io/high_variance_in_policy_gradients)
+---

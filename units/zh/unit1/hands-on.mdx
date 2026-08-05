@@ -1,0 +1,689 @@
+# 训练你的第一个深度强化学习智能体 🤖 [[hands-on]]
+
+      <CourseFloatingBanner classNames="absolute z-10 right-0 top-0"
+      notebooks={[
+        {label: "Google Colab", value: "https://colab.research.google.com/github/huggingface/deep-rl-class/blob/main/notebooks/unit1/unit1.ipynb"}
+        ]}
+        askForHelpUrl="http://hf.co/join/discord" />
+
+现在你已经学习了强化学习的基础知识，准备好训练你的第一个智能体，并通过 Hub 🔥 与社区分享它了：
+一个将学会正确降落在月球 🌕 上的月球着陆器（Lunar Lander）智能体。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/lunarLander.gif" alt="LunarLander">
+
+最后，你将**将这个训练好的智能体上传到 Hugging Face Hub 🤗**，这是一个免费、开放的让人们分享机器学习模型、数据集和演示的平台。
+
+得益于我们的 <a href="https://huggingface.co/spaces/huggingface-projects/Deep-Reinforcement-Learning-Leaderboard">排行榜</a>，你将能够与其他同学比较结果，并交流最佳实践以提高智能体的分数。谁将赢得第一单元 🏆 的挑战？
+
+为了验证此动手练习以通过 [认证流程](https://huggingface.co/deep-rl-course/en/unit0/introduction#certification-process)，你需要将训练好的模型推送到 Hub，并**获得 >= 200 的结果**。
+
+要查找你的结果，请前往 [排行榜](https://huggingface.co/spaces/huggingface-projects/Deep-Reinforcement-Learning-Leaderboard) 并找到你的模型，**结果 = 平均奖励 - 奖励的标准差**。
+
+**如果你找不到你的模型，请滚动到页面底部并点击刷新按钮。**
+
+有关认证流程的更多信息，请查看此部分 👉 https://huggingface.co/deep-rl-course/en/unit0/introduction#certification-process
+
+你也可以在这里查看你的进度 👉 https://huggingface.co/spaces/ThomasSimonini/Check-my-progress-Deep-RL-Course
+
+那么，让我们开始吧！🚀
+
+**要开始动手练习，请点击“在 Colab 中打开”按钮** 👇：
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/huggingface/deep-rl-class/blob/master/notebooks/unit1/unit1.ipynb)
+
+我们强烈**建议学生在动手练习中使用 Google Colab**，而不是在他们的个人计算机上运行。
+
+通过使用 Google Colab，**你可以专注于学习和实验，而无需担心设置环境的**技术方面。
+
+# 第一单元：训练你的第一个深度强化学习智能体 🤖
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/thumbnail.jpg" alt="第 1 单元缩略图" width="100%">
+
+在本笔记本中，你将训练你的**第一个深度强化学习智能体**——一个将学会**正确降落在月球 🌕 上**的月球着陆器智能体。使用 [Stable-Baselines3](https://stable-baselines3.readthedocs.io/en/master/) 这个深度强化学习库，将其与社区分享，并尝试不同的配置。
+
+### 环境 🎮
+
+- [LunarLander-v2](https://gymnasium.farama.org/environments/box2d/lunar_lander/)
+
+### 使用的库 📚
+
+- [Stable-Baselines3](https://stable-baselines3.readthedocs.io/en/master/)
+
+我们不断致力于改进我们的教程，所以**如果你在本笔记本中发现任何问题**，请 [在 GitHub 仓库中提交问题](https://github.com/huggingface/deep-rl-class/issues)。
+
+## 本笔记本的目标 🏆
+
+在本笔记本结束时，你将能够：
+
+- 使用 **Gymnasium**，环境库。
+- 使用 **Stable-Baselines3**，深度强化学习库。
+- **将训练好的智能体推送到 Hub**，并附带漂亮的视频回放和评估分数 🔥。
+
+## 本笔记本来自深度强化学习课程
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/notebooks/deep-rl-course-illustration.jpg" alt="Deep RL 课程插图"/>
+
+在这门免费课程中，你将：
+
+- 📖 在**理论和实践**中学习深度强化学习。
+- 🧑‍💻 学习**使用著名的深度强化学习库**，如 Stable Baselines3、RL Baselines3 Zoo、CleanRL 和 Sample Factory 2.0。
+- 🤖 在**独特的环境中训练智能体**
+- 🎓 通过完成 80% 的作业**获得结业证书**。
+
+还有更多！
+
+查看 📚 课程大纲 👉 https://simoninithomas.github.io/deep-rl-course
+
+别忘了**<a href="http://eepurl.com/ic5ZUD">注册课程</a>**（我们正在收集您的电子邮件，以便在**每个单元发布时向您发送链接，并为您提供关于挑战和更新的信息**）。
+
+保持联系和提问的最佳方式是**加入我们的 Discord 服务器**，与社区和我们交流 👉🏻 https://discord.gg/ydHrjt3WP5
+
+## 先决条件 🏗️
+
+在深入笔记本之前，你需要：
+
+🔲 📝 **[阅读第一单元 0](https://huggingface.co/deep-rl-course/unit0/introduction)**，它提供了关于课程的所有**信息，并帮助你入门** 🤗
+
+🔲 📚 **理解强化学习的基础**（MC、TD、奖励假设等），方法是 [阅读第一单元 1](https://huggingface.co/deep-rl-course/unit1/introduction)。
+
+## 深度强化学习的小复习 📚
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/RL_process_game.jpg" alt="RL 过程" width="100%">
+
+让我们简要回顾一下在第一单元中学到的内容：
+
+- 强化学习是一种**通过行动进行学习的方法**。我们构建一个智能体，通过**试错与环境交互**并接收奖励（负面或正面）作为反馈来学习。
+
+- 任何 RL 智能体的目标都是**最大化其期望累积奖励**（也称为期望回报），因为 RL 基于_奖励假设_，即所有目标都可以描述为最大化期望累积奖励。
+
+- RL 过程是一个**输出状态、动作、奖励和下一状态序列的循环**。
+
+- 为了计算期望累积奖励（期望回报），**我们对奖励进行折扣**：来得更早（在游戏开始时）的奖励更有可能发生，因为它们比长期未来的奖励更可预测。
+
+- 为了解决一个 RL 问题，你想要**找到一个最优策略**；策略是你的 AI 的“大脑”，它将告诉我们根据某个状态应该采取什么动作。最优策略是能够给出最大化期望回报的动作的策略。
+
+有两种**方法**可以找到你的最优策略：
+
+- 通过**直接训练你的策略**：基于策略的方法。
+- 通过**训练一个价值函数**，该函数告诉我们智能体在每个状态将获得的期望回报，并使用此函数来定义我们的策略：基于价值的方法。
+
+- 最后，我们谈到了深度强化学习，因为**我们引入深度神经网络来估计采取的动作（基于策略）或估计状态的价值（基于价值），因此得名“深度”。**
+
+# 让我们训练我们的第一个深度强化学习智能体并将其上传到 Hub 🚀
+
+## 获取证书 🎓
+
+要通过[认证流程](https://huggingface.co/deep-rl-course/en/unit0/introduction#certification-process)验证本次实践，你需要将训练好的模型推送到 Hub，并且**取得 >= 200 的结果**。
+
+要查看结果，请前往 [leaderboard（排行榜）](https://huggingface.co/spaces/huggingface-projects/Deep-Reinforcement-Learning-Leaderboard)并找到你的模型，**结果 = mean_reward - reward 的标准差**。
+
+有关认证流程的更多信息，请查看此处 👉 https://huggingface.co/deep-rl-course/en/unit0/introduction#certification-process
+
+## 设置 GPU 💪
+
+- 为了**加快 agent 的训练，我们将使用 GPU**。请前往 `Runtime > Change Runtime type`。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/notebooks/gpu-step1.jpg" alt="GPU 设置步骤 1">
+
+- 选择 `Hardware Accelerator > GPU`
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/notebooks/gpu-step2.jpg" alt="GPU 设置步骤 2">
+
+## 安装依赖项并创建虚拟屏幕 🔽
+
+第一步是安装依赖项。我们需要安装以下几个依赖：
+
+- `gymnasium[box2d]`：包含 LunarLander-v2 environment 🌛
+- `stable-baselines3[extra]`：Deep Reinforcement Learning 库。
+- `huggingface_sb3`：Stable-Baselines3 的附加代码，用于从 Hugging Face 🤗 Hub 加载模型及向其上传模型。
+
+为了简化操作，我们创建了一个脚本来安装所有这些依赖项。
+
+```bash
+apt install swig cmake
+```
+
+```bash
+pip install -r https://raw.githubusercontent.com/huggingface/deep-rl-class/main/notebooks/unit1/requirements-unit1.txt
+```
+
+在 notebook 中，我们需要生成 replay video（回放视频）。在 Colab 中完成这项操作时，**需要使用虚拟屏幕才能渲染 environment**（进而录制画面帧）。
+
+因此，下面的 cell 会安装虚拟屏幕库，然后创建并运行一个虚拟屏幕 🖥
+
+```bash
+sudo apt-get update
+apt install python3-opengl
+apt install ffmpeg
+apt install xvfb
+pip3 install pyvirtualdisplay
+```
+
+为了确保使用新安装的库，**有时需要重启 notebook runtime（运行时）**。下一个 cell 会强制**让 runtime 崩溃，因此你需要重新连接，并从这里开始再次运行代码**。借助这个技巧，**我们就能够运行虚拟屏幕。**
+
+```python
+import os
+
+os.kill(os.getpid(), 9)
+```
+
+```python
+# Virtual display
+from pyvirtualdisplay import Display
+
+virtual_display = Display(visible=0, size=(1400, 900))
+virtual_display.start()
+```
+
+## 导入 package 📦
+
+我们还会导入 huggingface_hub 库，**以便在 Hub 上上传和下载训练好的模型**。
+
+
+Hugging Face Hub 🤗 是一个中心平台，任何人都可以在这里分享和探索模型与数据集。它提供版本控制、metric（指标）、可视化等功能，让你能轻松与他人协作。
+
+你可以在这里查看所有可用的 Deep Reinforcement Learning 模型 👉 https://huggingface.co/models?pipeline_tag=reinforcement-learning&sort=downloads
+
+
+
+```python
+import gymnasium
+
+from huggingface_sb3 import load_from_hub, package_to_hub
+from huggingface_hub import (
+    notebook_login,
+)  # To log to our Hugging Face account to be able to upload models to the Hub.
+
+from stable_baselines3 import PPO
+from stable_baselines3.common.env_util import make_vec_env
+from stable_baselines3.common.evaluation import evaluate_policy
+from stable_baselines3.common.monitor import Monitor
+```
+
+## 了解 Gymnasium 及其工作原理 🤖
+
+🏋 包含我们所用 environment 的库叫作 Gymnasium。
+**在 Deep Reinforcement Learning 中，你会经常使用 Gymnasium。**
+
+Gymnasium 是 **Gym 库的新版本**，由 [Farama Foundation 维护](https://farama.org/)。
+
+Gymnasium 库提供两类内容：
+
+- 一个允许你**创建 RL environment** 的接口。
+- 一个 **environment 集合**（gym-control、Atari、Box2D……）。
+
+我们来看一个例子，不过先回顾一下 RL loop（RL 循环）。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/RL_process_game.jpg" alt="RL 过程" width="100%">
+
+在每个 step 中：
+- Agent 从 **Environment** 接收一个 **state（S0）**——也就是游戏（Environment）的第一帧。
+- Agent 根据这个 **state（S0）**采取一个 **action（A0）**——此处 Agent 将向右移动。
+- environment 转移到一个**新的 state（S1）**——也就是新的一帧。
+- environment 向 Agent 给出 **reward（R1）**——我们没有死亡，因而获得*正 reward +1*。
+
+
+使用 Gymnasium 时：
+
+1️⃣ 使用 `gymnasium.make()` 创建 environment。
+
+2️⃣ 使用 `observation = env.reset()` 将 environment 重置到初始 state。
+
+在每个 step 中：
+
+3️⃣ 使用模型获得一个 action（本例中随机选择 action）。
+
+4️⃣ 使用 `env.step(action)` 在 environment 中执行该 action，并得到：
+- `observation`：新 state（st+1）
+- `reward`：执行 action 后得到的 reward
+- `terminated`：表示 episode 是否终止（agent 到达 terminal state）
+- `truncated`：新版本引入的标志，例如表示达到时间限制，或 agent 超出 environment 边界。
+- `info`：提供附加信息的字典（具体内容取决于 environment）。
+
+更多说明请查看 👉 https://gymnasium.farama.org/api/env/#gymnasium.Env.step
+
+如果 episode 已终止：
+- 使用 `observation = env.reset()` 将 environment 重置到初始 state。
+
+**来看一个例子！**请务必阅读代码。
+
+
+```python
+import gymnasium as gym
+
+# First, we create our environment called LunarLander-v2
+env = gym.make("LunarLander-v2")
+
+# Then we reset this environment
+observation, info = env.reset()
+
+for _ in range(20):
+    # Take a random action
+    action = env.action_space.sample()
+    print("Action taken:", action)
+
+    # Do this action in the environment and get
+    # next_state, reward, terminated, truncated and info
+    observation, reward, terminated, truncated, info = env.step(action)
+
+    # If the game is terminated (in our case we land, crashed) or truncated (timeout)
+    if terminated or truncated:
+        # Reset the environment
+        print("Environment is reset")
+        observation, info = env.reset()
+
+env.close()
+```
+
+## 创建 LunarLander environment 🌛 并了解其工作原理
+
+### Environment 🎮
+
+在第一个教程中，我们将训练一个 [Lunar Lander（月球着陆器）](https://gymnasium.farama.org/environments/box2d/lunar_lander/)agent，**让它正确降落在月球上**。为此，agent 需要学会**调整速度和位置（水平、垂直和角度），从而正确着陆。**
+
+---
+
+
+💡 开始使用一个 environment 时，先查看它的文档是一个好习惯。
+
+👉 https://gymnasium.farama.org/environments/box2d/lunar_lander/
+
+---
+
+
+下面看看这个 Environment 是什么样子：
+
+
+```python
+# We create our environment with gym.make("<name_of_the_environment>")
+env = gym.make("LunarLander-v2")
+env.reset()
+print("_____OBSERVATION SPACE_____ \n")
+print("Observation Space Shape", env.observation_space.shape)
+print("Sample observation", env.observation_space.sample())  # Get a random observation
+```
+
+从 `Observation Space Shape (8,)` 可以看出，observation 是一个大小为 8 的向量，其中各个值包含着陆器的不同信息：
+- 水平台坐标（x）
+- 垂直台坐标（y）
+- 水平速度（x）
+- 垂直速度（y）
+- 角度
+- 角速度
+- 左侧支腿接触点是否接触地面（boolean）
+- 右侧支腿接触点是否接触地面（boolean）
+
+
+```python
+print("\n _____ACTION SPACE_____ \n")
+print("Action Space Shape", env.action_space.n)
+print("Action Space Sample", env.action_space.sample())  # Take a random action
+```
+
+action space（agent 可以采取的所有可能 action 的集合）是离散的，共有 4 个可用 action 🎮：
+
+- Action 0：不执行任何操作，
+- Action 1：启动左侧姿态发动机，
+- Action 2：启动主发动机，
+- Action 3：启动右侧姿态发动机。
+
+Reward function（在每个 timestep 给出 reward 的函数）💰：
+
+每个 step 之后都会给出 reward。一个 episode 的 total reward（总奖励）是**该 episode 中所有 step 的 reward 之和**。
+
+在每个 step 中，reward 会：
+
+- 随着着陆器接近/远离着陆台而增加/减少。
+- 随着着陆器移动变慢/变快而增加/减少。
+- 着陆器倾斜得越厉害（角度偏离水平），reward 越低。
+- 每有一条支腿接触地面，reward 增加 10 分。
+- 侧向发动机每点火一帧，reward 减少 0.03 分。
+- 主发动机每点火一帧，reward 减少 0.3 分。
+
+如果着陆器坠毁或安全着陆，episode 会分别获得**额外的 -100 或 +100 reward**。如果一个 episode 的得分至少达到 200 分，则**视为该 episode 已找到解决方案**。
+
+#### 向量化环境
+
+- 我们创建了一个包含 16 个环境的向量化环境（一种将多个独立环境堆叠到单个环境中的方法），这样，**我们在训练期间可以获得更多样化的经验**。
+
+```python
+# Create the environment
+env = make_vec_env("LunarLander-v2", n_envs=16)
+```
+
+## 创建模型 🤖
+
+- 我们已经研究了环境并理解了问题：**通过控制左、右和主方向引擎，使月球着陆器准确降落在着陆台上**。现在，让我们构建用于解决此问题的算法 🚀。
+
+- 为此，我们将使用我们的第一个深度强化学习库，[Stable Baselines3 (SB3)](https://stable-baselines3.readthedocs.io/en/master/)。
+
+- SB3 是一套**基于 PyTorch 的可靠强化学习算法实现**。
+
+---
+
+💡 使用新库时的一个好习惯是先深入阅读文档：https://stable-baselines3.readthedocs.io/en/master/ 然后尝试一些教程。
+
+----
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/sb3.png" alt="Stable Baselines3">
+
+为了解决这个问题，我们将使用 SB3 中的 **PPO**。[PPO（也称为近端策略优化）是本课程中将学习的 SOTA（最先进）深度强化学习算法之一](https://stable-baselines3.readthedocs.io/en/master/modules/ppo.html#example%5D)。
+
+PPO 是以下两者的结合：
+- *基于价值的强化学习方法*：学习一个动作价值函数，该函数能告诉我们**在给定状态和动作下应采取的最有价值的动作**。
+- *基于策略的强化学习方法*：学习一个策略，该策略能**给出动作的概率分布**。
+
+Stable-Baselines3 的设置非常简单：
+
+1️⃣ 你**创建你的环境**（在我们的案例中，这已在上面完成）
+
+2️⃣ 你定义**想要使用的模型并实例化该模型** `model = PPO("MlpPolicy")`
+
+3️⃣ 你使用 `model.learn` **训练智能体**，并定义训练步数
+
+```
+# Create environment
+env = gym.make('LunarLander-v2')
+
+# Instantiate the agent
+model = PPO('MlpPolicy', env, verbose=1)
+# Train the agent
+model.learn(total_timesteps=int(2e5))
+```
+
+
+
+```python
+# TODO: Define a PPO MlpPolicy architecture
+# We use MultiLayerPerceptron (MLPPolicy) because the input is a vector,
+# if we had frames as input we would use CnnPolicy
+model =
+```
+
+#### 解决方案
+
+```python
+# SOLUTION
+# We added some parameters to accelerate the training
+model = PPO(
+    policy="MlpPolicy",
+    env=env,
+    n_steps=1024,
+    batch_size=64,
+    n_epochs=4,
+    gamma=0.999,
+    gae_lambda=0.98,
+    ent_coef=0.01,
+    verbose=1,
+)
+```
+
+## 训练 PPO 智能体 🏃
+- 让我们训练智能体 1,000,000 个步长，别忘了在 Colab 上使用 GPU。这将大约需要 ~20 分钟，但如果你只是想尝试一下，可以使用更少的步数。
+- 在训练期间，请休息一下 ☕，这是你应得的 🤗
+
+```python
+# TODO: Train it for 1,000,000 timesteps
+
+# TODO: Specify file name for model and save the model to file
+model_name = "ppo-LunarLander-v2"
+```
+
+#### 解决方案
+
+```python
+# SOLUTION
+# Train it for 1,000,000 timesteps
+model.learn(total_timesteps=1000000)
+# Save the model
+model_name = "ppo-LunarLander-v2"
+model.save(model_name)
+```
+
+## 评估智能体 📈
+
+- 记得将环境包装在 [Monitor](https://stable-baselines3.readthedocs.io/en/master/common/monitor.html) 中。
+- 现在我们的月球着陆器智能体已经训练好了 🚀，我们需要**检查其性能**。
+- Stable-Baselines3 提供了一个方法来完成此操作：`evaluate_policy`。
+- 要填写这部分，你需要 [查看文档](https://stable-baselines3.readthedocs.io/en/master/guide/examples.html#basic-usage-training-saving-loading)。
+- 在下一步中，我们将看到**如何自动评估并将你的智能体分享到排行榜以进行竞争，但现在让我们手动完成**。
+
+
+💡 当你评估智能体时，你不应该使用训练环境，而应创建一个评估环境。
+
+```python
+# TODO: Evaluate the agent
+# Create a new environment for evaluation
+eval_env =
+
+# Evaluate the model with 10 evaluation episodes and deterministic=True
+mean_reward, std_reward = 
+
+# Print the results
+```
+
+#### 解决方案
+
+```python
+# @title
+eval_env = Monitor(gym.make("LunarLander-v2"))
+mean_reward, std_reward = evaluate_policy(model, eval_env, n_eval_episodes=10, deterministic=True)
+print(f"mean_reward={mean_reward:.2f} +/- {std_reward}")
+```
+
+- 在我的案例中，经过 100 万步训练后，我得到的平均奖励为 `200.20 +/- 20.80`，这意味着我们的月球着陆器智能体已经准备好降落在月球上了 🌛🥳。
+
+## 将训练好的模型发布到 Hub 🔥
+既然我们看到训练后取得了良好的结果，我们就可以用一行代码将训练好的模型发布到 Hub 🤗 上。
+
+📚 库的文档 👉 https://github.com/huggingface/huggingface_sb3/tree/main#hugging-face--x-stable-baselines3-v20
+
+这是一个模型卡（以太空侵略者为例）：
+
+通过使用 `package_to_hub`，**你可以评估智能体、录制回放、生成智能体的模型卡并将其推送到 Hub**。
+
+这样：
+- 你可以**展示我们的工作** 🔥
+- 你可以**可视化智能体的运行情况** 👀
+- 你可以**与社区分享一个可供他人使用的智能体** 💾
+- 你可以**访问排行榜 🏆，查看你的智能体与同学相比表现如何** 👉 https://huggingface.co/spaces/huggingface-projects/Deep-Reinforcement-Learning-Leaderboard
+
+
+要将模型与社区共享，还需要遵循以下三个步骤：
+
+1️⃣ （如果尚未完成）在 Hugging Face 上创建账户 ➡ https://huggingface.co/join
+
+2️⃣ 登录后，你需要从 Hugging Face 网站存储你的身份验证令牌。
+- 创建一个新的令牌 (https://huggingface.co/settings/tokens)，**并赋予写入权限**
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/notebooks/create-token.jpg" alt="创建 HF Token">
+
+- 复制令牌
+- 运行下面的单元格并粘贴令牌
+
+```python
+notebook_login()
+!git config --global credential.helper store
+```
+
+如果你不想使用 Google Colab 或 Jupyter Notebook，你需要使用以下命令代替：`huggingface-cli login`
+
+3️⃣ 我们现在准备好使用 `package_to_hub()` 函数将训练好的智能体推送到 🤗 Hub 🔥 了。
+
+让我们填写 `package_to_hub` 函数：
+- `model`：我们训练好的模型。
+- `model_name`：我们在 `model_save` 中定义的训练模型名称。
+- `model_architecture`：我们使用的模型架构，在我们的案例中是 PPO。
+- `env_id`：环境的名称，在我们的案例中是 `LunarLander-v2`。
+- `eval_env`：在 eval_env 中定义的评估环境。
+- `repo_id`：将要创建/更新的 Hugging Face Hub 仓库名称 `(repo_id = {username}/{repo_name})`。
+
+💡 **一个好的名称是 `{username}/{model_architecture}-{env_id}`**
+
+- `commit_message`：提交的消息。
+
+```python
+import gymnasium as gym
+from stable_baselines3.common.vec_env import DummyVecEnv
+from stable_baselines3.common.env_util import make_vec_env
+
+from huggingface_sb3 import package_to_hub
+
+## TODO: Define a repo_id
+## repo_id is the id of the model repository from the Hugging Face Hub (repo_id = {organization}/{repo_name} for instance ThomasSimonini/ppo-LunarLander-v2
+repo_id = 
+
+# TODO: Define the name of the environment
+env_id = 
+
+# Create the evaluation env and set the render_mode="rgb_array"
+eval_env = DummyVecEnv([lambda: gym.make(env_id, render_mode="rgb_array")])
+
+
+# TODO: Define the model architecture we used
+model_architecture = ""
+
+## TODO: Define the commit message
+commit_message = ""
+
+# method save, evaluate, generate a model card and record a replay video of your agent before pushing the repo to the hub
+package_to_hub(model=model, # Our trained model
+               model_name=model_name, # The name of our trained model 
+               model_architecture=model_architecture, # The model architecture we used: in our case PPO
+               env_id=env_id, # Name of the environment
+               eval_env=eval_env, # Evaluation Environment
+               repo_id=repo_id, # id of the model repository from the Hugging Face Hub (repo_id = {organization}/{repo_name} for instance ThomasSimonini/ppo-LunarLander-v2
+               commit_message=commit_message)
+```
+
+#### 解决方案
+
+
+```python
+import gymnasium as gym
+
+from stable_baselines3 import PPO
+from stable_baselines3.common.vec_env import DummyVecEnv
+from stable_baselines3.common.env_util import make_vec_env
+
+from huggingface_sb3 import package_to_hub
+
+# PLACE the variables you've just defined two cells above
+# Define the name of the environment
+env_id = "LunarLander-v2"
+
+# TODO: Define the model architecture we used
+model_architecture = "PPO"
+
+## Define a repo_id
+## repo_id is the id of the model repository from the Hugging Face Hub (repo_id = {organization}/{repo_name} for instance ThomasSimonini/ppo-LunarLander-v2
+## CHANGE WITH YOUR REPO ID
+repo_id = "ThomasSimonini/ppo-LunarLander-v2"  # Change with your repo id, you can't push with mine 😄
+
+## Define the commit message
+commit_message = "Upload PPO LunarLander-v2 trained agent"
+
+# Create the evaluation env and set the render_mode="rgb_array"
+eval_env = DummyVecEnv([lambda: Monitor(gym.make(env_id, render_mode="rgb_array"))])
+
+# PLACE the package_to_hub function you've just filled here
+package_to_hub(
+    model=model,  # Our trained model
+    model_name=model_name,  # The name of our trained model
+    model_architecture=model_architecture,  # The model architecture we used: in our case PPO
+    env_id=env_id,  # Name of the environment
+    eval_env=eval_env,  # Evaluation Environment
+    repo_id=repo_id,  # id of the model repository from the Hugging Face Hub (repo_id = {organization}/{repo_name} for instance ThomasSimonini/ppo-LunarLander-v2
+    commit_message=commit_message,
+)
+```
+
+恭喜 🥳，你刚刚训练并上传了你的第一个深度强化学习智能体。上面的脚本应该显示了一个指向模型仓库的链接，例如 https://huggingface.co/osanseviero/test_sb3. 当你访问此链接时，你可以：
+* 在右侧查看智能体的视频预览。
+* 点击“文件和版本”查看仓库中的所有文件。
+* 点击“在 stable-baselines3 中使用”获取显示如何加载模型的代码片段。
+* 一个模型卡 (`README.md` 文件)，其中包含模型的描述。
+
+在底层，Hub 使用基于 git 的仓库（如果你不知道 git 是什么也不用担心），这意味着当你实验并改进智能体时，你可以用新版本更新模型。
+
+使用排行榜 🏆 比较你的 LunarLander-v2 与同学的结果 👉 https://huggingface.co/spaces/huggingface-projects/Deep-Reinforcement-Learning-Leaderboard
+
+## 从 Hub 加载保存的 LunarLander 模型 🤗
+感谢 [ironbar](https://github.com/ironbar) 的贡献。
+
+从 Hub 加载保存的模型非常简单。
+
+你前往 https://huggingface.co/models?library=stable-baselines3 查看所有 Stable-baselines3 保存的模型列表。
+1. 选择一个并复制其 repo_id
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/notebooks/unit1/copy-id.png" alt="Copy-id"/>2. 然后我们只需要使用 `load_from_hub`，并传入：
+- `repo_id`
+- `filename`：仓库内保存的模型文件及其扩展名（*.zip）
+
+由于我从 Hub 下载的模型是使用 Gym（Gymnasium 的前身）训练的，因此我们需要安装 `shimmy` 这个 API 转换工具，它有助于我们正确运行环境。
+
+Shimmy 文档：https://github.com/Farama-Foundation/Shimmy
+
+```python
+!pip install shimmy
+```
+
+```python
+from huggingface_sb3 import load_from_hub
+
+repo_id = "Classroom-workshop/assignment2-omar"  # The repo_id
+filename = "ppo-LunarLander-v2.zip"  # The model filename.zip
+
+# When the model was trained on Python 3.8 the pickle protocol is 5
+# But Python 3.6, 3.7 use protocol 4
+# In order to get compatibility we need to:
+# 1. Install pickle5 (we done it at the beginning of the colab)
+# 2. Create a custom empty object we pass as parameter to PPO.load()
+custom_objects = {
+    "learning_rate": 0.0,
+    "lr_schedule": lambda _: 0.0,
+    "clip_range": lambda _: 0.0,
+}
+
+checkpoint = load_from_hub(repo_id, filename)
+model = PPO.load(checkpoint, custom_objects=custom_objects, print_system_info=True)
+```
+
+让我们评估一下这个智能体：
+
+```python
+# @title
+eval_env = Monitor(gym.make("LunarLander-v2"))
+mean_reward, std_reward = evaluate_policy(model, eval_env, n_eval_episodes=10, deterministic=True)
+print(f"mean_reward={mean_reward:.2f} +/- {std_reward}")
+```
+
+## 一些额外的挑战 🏆
+学习**最好的方式就是亲自尝试**！正如你所见，当前的智能体表现并不理想。作为一个初步建议，你可以增加训练步数。在 1,000,000 步的训练下，我们观察到了一些非常棒的结果！
+
+在 [排行榜](https://huggingface.co/spaces/huggingface-projects/Deep-Reinforcement-Learning-Leaderboard) 中你可以找到你的智能体。你能登上榜首吗？
+
+以下是一些达成目标的思路：
+* 训练更多步数
+* 尝试不同的超参数来调整 `PPO`。你可以在 https://stable-baselines3.readthedocs.io/en/master/modules/ppo.html#parameters. 查看它们。
+* 查阅 [Stable-Baselines3 文档](https://stable-baselines3.readthedocs.io/en/master/modules/dqn.html) 并尝试其他模型，例如 DQN。
+* **将你的新训练好的模型推送到 Hub** 🔥
+
+**使用 [排行榜](https://huggingface.co/spaces/huggingface-projects/Deep-Reinforcement-Learning-Leaderboard) 将你的 LunarLander-v2 结果与同学们进行比较** 🏆
+
+如果你觉得登月任务太无聊了？不妨**更换环境**，为什么不试试 MountainCar-v0、CartPole-v1 或 CarRacing-v0？查阅 [gym 文档](https://www.gymlibrary.dev/) 了解它们的工作原理，并享受乐趣 🎉。
+
+________________________________________________________________________
+恭喜你完成了这一章！这是最大的一章，**包含的信息量也非常大。**
+
+如果你对这些元素仍然感到困惑……这完全正常！**我和所有学习 RL 的人都曾经历过同样的情况。**
+
+请花点时间真正**掌握这些材料后再继续，并尝试额外的挑战**。掌握这些元素并打下坚实基础非常重要。
+
+当然，在课程后续中，我们会更深入地探讨这些概念，但**在深入下一章之前，现在对它们有一个良好的理解会更好。**
+
+下次，在 Bonus Unit 1 中，你将训练 Huggy 这只狗去捡棍子。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/notebooks/unit1/huggy.jpg" alt="Huggy"/>
+
+## 继续学习，保持优秀 🤗

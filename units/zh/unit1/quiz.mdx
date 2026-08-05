@@ -1,0 +1,168 @@
+# 测验 [[quiz]]
+
+学习并[避免能力错觉](https://www.coursera.org/lecture/learning-how-to-learn/illusions-of-competence-BuFzf)的最佳方式就是**自我测试**。这将帮助你发现**需要加强知识的地方**。
+
+### Q1: 什么是强化学习？
+
+<details>
+<summary>解答</summary>
+
+强化学习是一个**解决控制任务（也称为决策问题）的框架**，它通过构建智能体来学习，这些智能体通过与环境进行试错交互，并**接收作为唯一反馈的奖励（正或负）**。
+
+</details>
+
+
+
+### Q2: 定义 RL 循环
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/rl-loop-ex.jpg" alt="RL loop 练习"/>
+
+在每一步：
+- 我们的智能体从环境中接收 ______
+- 基于该 ______，智能体采取一个 ______
+- 我们的智能体将向右移动
+- 环境进入一个 ______
+- 环境给智能体一个 ______
+
+
+<Question
+	choices={[
+		{
+			text: "一个动作 a0, 动作 a0, 状态 s0, 状态 s1, 奖励 r1",
+			explain: "在每一步：我们的智能体从环境中接收**状态 s0**。基于该**状态 s0**，智能体采取一个**动作 a0**。我们的智能体将向右移动。环境进入一个**新状态 s1**。环境给智能体**奖励 r1**。"
+		},
+		{
+			text: "状态 s0, 状态 s0, 动作 a0, 新状态 s1, 奖励 r1",
+			explain: "",
+      correct: true
+		},
+		{
+			text: "一个状态 s0, 状态 s0, 动作 a0, 状态 s1, 动作 a1",
+      explain: "在每一步：我们的智能体从环境中接收**状态 s0**。基于该**状态 s0**，智能体采取一个**动作 a0**。我们的智能体将向右移动。环境进入一个**新状态 s1**。环境给智能体**奖励 r1**。"
+		}
+	]}
+/>
+
+### Q3: 状态（state）和观测（observation）有什么区别？
+
+<Question
+	choices={[
+		{
+			text: "状态是对世界状态的完整描述（没有隐藏信息）",
+			explain: "",
+      correct: true
+		},
+    {
+			text: "状态是对世界状态的局部描述",
+			explain: ""
+		},
+    {
+      text: "观测是对世界状态的完整描述（没有隐藏信息）",
+      explain: ""
+    },
+    {
+      text: "观测是对世界状态的局部描述",
+      explain: "",
+      correct: true
+    },
+    {
+      text: "当我们玩国际象棋环境时，我们接收的是状态",
+      explain: "因为我们拥有整个棋盘的信息。",
+      correct: true
+    },
+    {
+      text: "当我们玩国际象棋环境时，我们接收的是观测",
+      explain: "因为我们拥有整个棋盘的信息。"
+    },
+    {
+      text: "当我们玩超级马里奥兄弟时，我们接收的是状态",
+      explain: "我们只能看到玩家附近的部分关卡，所以我们接收的是观测。"
+    },
+    {
+      text: "当我们玩超级马里奥兄弟时，我们接收的是观测",
+      explain: "我们只能看到玩家附近的部分关卡。",
+      correct: true
+    }
+	]}
+/>
+
+### Q4: 一个任务是强化学习问题的一个实例。任务有哪两种类型？
+
+<Question
+	choices={[
+		{
+			text: " episodic（ episodic 任务）",
+			explain: "在 episodic 任务中，我们有一个起点和一个终点（终止状态）。这构成了一个 episode：一系列状态、动作、奖励和新状态的列表。例如，想想超级马里奥兄弟：一个 episode 从新马里奥关卡的启动开始，结束于你被杀死或到达关卡终点。",
+      correct: true
+		},
+    {
+			text: "Recursive",
+			explain: ""
+		},
+    {
+			text: "Adversarial",
+			explain: ""
+		},
+    {
+      text: "Continuing（持续任务）",
+      explain: "Continuing 任务是永远持续的任务（没有终止状态）。在这种情况下，智能体必须学习如何选择最佳动作，并同时与环境进行交互。",
+      correct: true
+    }
+	]}
+/>
+
+### Q5: 什么是探索/利用权衡（exploration/exploitation tradeoff）？
+
+<details>
+<summary>解答</summary>
+
+在强化学习中，我们需要**平衡对环境探索的程度和利用已知环境信息的程度**。
+
+- *探索（Exploration）* 是通过**尝试随机动作来发现更多关于环境的信息**。
+
+- *利用（Exploitation）* 是**利用已知信息来最大化奖励**。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/expexpltradeoff.jpg" alt="Exploration/Exploitation trade-off" width="100%">
+
+</details>
+
+
+### Q6: 什么是策略（policy）？
+
+<details>
+<summary>解答</summary>
+
+- 策略 π **是我们智能体的大脑**。它是一个函数，告诉我们根据当前所处的状态应该采取什么动作。因此，它定义了智能体在特定时刻的行为。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/policy_1.jpg" alt="Policy">
+
+</details>
+
+
+### Q7: 什么是基于价值（value-based）的方法？
+
+<details>
+<summary>解答</summary>
+
+- 基于价值的方法是解决 RL 问题的主要方法之一。
+- 在基于价值的方法中，我们不是训练策略函数，而是**训练一个价值函数，该函数将状态映射到处于该状态的期望价值**。
+
+
+
+</details>
+
+### Q8: 什么是基于策略（policy-based）的方法？
+
+<details>
+<summary>解答</summary>
+
+- 在*基于策略的方法*中，我们直接学习**策略函数**。
+- 该策略函数将**从每个状态映射到该状态下最佳的对应动作**。或者映射到**该状态下所有可能动作的概率分布**。
+
+
+
+
+</details>
+
+
+恭喜完成本次测验 🥳，如果你遗漏了一些内容，请花时间重新阅读本章以加强（😏）你的知识，但**不要担心**：在课程中我们会再次回顾这些概念，你将**通过动手实践来加强你的理论知识**。

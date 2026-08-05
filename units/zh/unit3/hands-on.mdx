@@ -1,0 +1,340 @@
+# 动手实践 [[hands-on]]
+
+
+
+      <CourseFloatingBanner classNames="absolute z-10 right-0 top-0"
+      notebooks={[
+        {label: "Google Colab", value: "https://colab.research.google.com/github/huggingface/deep-rl-class/blob/main/notebooks/unit3/unit3.ipynb"}
+        ]}
+        askForHelpUrl="http://hf.co/join/discord" />
+
+
+现在你已经学习了 Deep Q-Learning 背后的理论，**你已经准备好训练你的 Deep Q-Learning 智能体来玩 Atari 游戏了**。我们将以太空侵略者（Space Invaders）开始，但你也可以使用任何你想要的 Atari 游戏 🔥
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit4/atari-envs.gif" alt="Environments"/>
+
+
+我们使用的是 [RL-Baselines-3 Zoo 集成](https://github.com/DLR-RM/rl-baselines3-zoo)，这是一个 Deep Q-Learning 的基础版本，没有 Double-DQN、Dueling-DQN 或 Prioritized Experience Replay 等扩展功能。
+
+此外，**如果你想在本次动手实践之后自己学习实现 Deep Q-Learning**，你绝对应该查看 CleanRL 的实现：https://github.com/vwxyzjn/cleanrl/blob/master/cleanrl/dqn_atari.py
+
+为了在认证过程中验证本次动手实践，你需要将训练好的模型推送到 Hub，并**获得 >= 200 的结果**。
+
+要查找你的结果，请前往排行榜并找到你的模型，**结果 = mean_reward - std of reward**
+
+**如果你找不到你的模型，请滚动到页面底部并点击刷新按钮。**
+
+有关认证流程的更多信息，请查看此部分 👉 https://huggingface.co/deep-rl-course/en/unit0/introduction#certification-process
+
+你可以在这里查看你的进度 👉 https://huggingface.co/spaces/ThomasSimonini/Check-my-progress-Deep-RL-Course
+
+
+**要开始动手实践，请点击 Open In Colab 按钮** 👇 :
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/huggingface/deep-rl-class/blob/master/notebooks/unit3/unit3.ipynb)
+
+# 第 3 单元：使用 RL Baselines3 Zoo 进行 Atari 游戏的 Deep Q-Learning 👾
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit4/thumbnail.jpg" alt="Unit 3 Thumbnail">
+
+在本次动手实践中，**你将训练一个 Deep Q-Learning 智能体**，使用 [RL Baselines3 Zoo](https://github.com/DLR-RM/rl-baselines3-zoo) 来玩太空侵略者（Space Invaders）。RL Baselines3 Zoo 是一个基于 [Stable-Baselines3](https://stable-baselines3.readthedocs.io/en/master/) 的训练框架，提供了训练、评估智能体、调整超参数、绘制结果和录制视频的脚本。
+
+我们使用的是 [RL-Baselines-3 Zoo 集成，一个 Deep Q-Learning 的基础版本](https://stable-baselines3.readthedocs.io/en/master/modules/dqn.html)，没有 Double-DQN、Dueling-DQN 和 Prioritized Experience Replay 等扩展功能。
+
+### 🎮 环境：
+
+- [SpacesInvadersNoFrameskip-v4](https://gymnasium.farama.org/environments/atari/space_invaders/)
+
+你可以在这里查看不同版本的太空侵略者之间的区别 👉 https://gymnasium.farama.org/environments/atari/space_invaders/#variants
+
+### 📚 RL 库：
+
+- [RL-Baselines3-Zoo](https://github.com/DLR-RM/rl-baselines3-zoo)
+
+## 本次动手实践的目标 🏆
+
+在动手实践结束时，你将能够：
+- 更深入地理解 **RL Baselines3 Zoo 的工作原理**。
+- 能够 **将训练好的智能体和代码推送到 Hub**，并附带漂亮的视频回放和评估分数 🔥。
+
+## 先决条件 🏗️
+
+在深入动手实践之前，你需要：
+
+🔲 📚 **[通过阅读第 3 单元学习 Deep Q-Learning](https://huggingface.co/deep-rl-course/unit3/introduction)**  🤗
+
+我们不断致力于改进我们的教程，所以**如果你在本动手实践中发现任何问题**，请 [在 GitHub 仓库中提交问题](https://github.com/huggingface/deep-rl-class/issues)。
+
+# 让我们训练一个玩 Atari 太空侵略者 👾 的 Deep Q-Learning 智能体并将其上传到 Hub。
+
+我们强烈建议学生**使用 Google Colab 进行动手实践练习，而不是在他们的个人电脑上运行**。
+
+通过使用 Google Colab，**你可以专注于学习和实验，而无需担心设置环境的技術方面**。
+
+为了在认证过程中验证本次动手实践，你需要将训练好的模型推送到 Hub，并**获得 >= 200 的结果**。
+
+要查找你的结果，请前往排行榜并找到你的模型，**结果 = mean_reward - std of reward**
+
+有关认证流程的更多信息，请查看此部分 👉 https://huggingface.co/deep-rl-course/en/unit0/introduction#certification-process
+
+## 设置 GPU 💪
+
+- 为了**加速智能体的训练，我们将使用 GPU**。为此，请前往 `Runtime > Change Runtime type`
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/notebooks/gpu-step1.jpg" alt="GPU Step 1">
+
+- `Hardware Accelerator > GPU`
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/notebooks/gpu-step2.jpg" alt="GPU Step 2">
+
+# 安装 RL-Baselines3 Zoo 及其依赖项 📚
+
+如果你看到 `ERROR: pip's dependency resolver does not currently take into account all the packages that are installed.` **这是正常的，这不是一个关键错误**，存在版本冲突。但我们需要的包已经安装了。
+
+```python
+# For now we install this update of RL-Baselines3 Zoo
+pip install git+https://github.com/DLR-RM/rl-baselines3-zoo
+```
+
+```bash
+apt-get install swig cmake ffmpeg
+```
+
+为了能够在 Gymnasium 中使用 Atari 游戏，我们需要安装 atari 包。并且需要接受-rom-license 以下载 rom 文件（游戏文件）。
+
+```python
+!pip install gymnasium[atari]
+!pip install gymnasium[accept-rom-license]
+```
+
+## 创建虚拟显示 🔽
+
+在动手实践中，我们需要生成回放视频。为此，如果您在无头机器上训练它，**我们需要一个虚拟屏幕来渲染环境**（从而记录帧）。
+
+因此，以下单元格将安装库并创建并运行虚拟屏幕 🖥
+
+```bash
+apt install python-opengl
+apt install ffmpeg
+apt install xvfb
+pip3 install pyvirtualdisplay
+```
+
+```python
+# Virtual display
+from pyvirtualdisplay import Display
+
+virtual_display = Display(visible=0, size=(1400, 900))
+virtual_display.start()
+```
+
+## 训练我们的深度 Q 学习 (Deep Q-Learning) 智能体来玩太空侵略者 👾
+
+要使用 RL-Baselines3-Zoo 训练智能体，我们只需要做两件事：
+
+1. 创建一个超参数配置文件，其中包含我们的训练超参数，命名为 `dqn.yml`。
+
+这是一个模板示例：
+
+```
+SpaceInvadersNoFrameskip-v4:
+  env_wrapper:
+    - stable_baselines3.common.atari_wrappers.AtariWrapper
+  frame_stack: 4
+  policy: 'CnnPolicy'
+  n_timesteps: !!float 1e7
+  buffer_size: 100000
+  learning_rate: !!float 1e-4
+  batch_size: 32
+  learning_starts: 100000
+  target_update_interval: 1000
+  train_freq: 4
+  gradient_steps: 1
+  exploration_fraction: 0.1
+  exploration_final_eps: 0.01
+  # If True, you need to deactivate handle_timeout_termination
+  # in the replay_buffer_kwargs
+  optimize_memory_usage: False
+```
+
+在这里我们可以看到：
+- 我们使用 `Atari Wrapper` 对输入进行预处理（帧缩减、灰度化、堆叠 4 帧）
+- 我们使用 `CnnPolicy`，因为我们使用卷积层来处理帧
+- 我们训练它 1000 万个 `n_timesteps`
+- 记忆（经验回放）大小为 100000，即您保存用于再次训练智能体的经验步数。
+
+💡 我的建议是**将训练步数减少到 1M**，这在 P100 上大约需要 90 分钟。`!nvidia-smi` 将告诉您正在使用什么 GPU。在 1000 万步的情况下，这将需要大约 9 小时。我建议在您的本地计算机（或其他地方）上运行此操作。只需点击：`File>Download`。
+
+就超参数优化而言，我的建议是关注以下 3 个超参数：
+- `learning_rate`
+- `buffer_size (Experience Memory size)`
+- `batch_size`
+
+作为一个良好的实践，您需要**查阅文档以了解每个超参数的作用**：https://stable-baselines3.readthedocs.io/en/master/modules/dqn.html#parameters
+
+2. 我们开始训练并将模型保存到 `logs` 文件夹 📁
+
+- 在 `--algo` 之后定义算法，我们在 `-f` 之后保存模型，超参数配置文件在 `-c` 之后。
+
+```bash
+python -m rl_zoo3.train --algo ________ --env SpaceInvadersNoFrameskip-v4  -f _________  -c _________
+```
+
+#### 解答
+
+```bash
+python -m rl_zoo3.train --algo dqn  --env SpaceInvadersNoFrameskip-v4 -f logs/ -c dqn.yml
+```
+
+## 让我们评估我们的智能体 👀
+
+- RL-Baselines3-Zoo 提供了 `enjoy.py`，这是一个用于评估我们智能体的 Python 脚本。在大多数 RL 库中，我们调用评估脚本 `enjoy.py`。
+- 让我们评估它 5000 个步 🔥
+
+```bash
+python -m rl_zoo3.enjoy  --algo dqn  --env SpaceInvadersNoFrameskip-v4  --no-render  --n-timesteps _________  --folder logs/
+```
+
+#### 解答
+
+```bash
+python -m rl_zoo3.enjoy  --algo dqn  --env SpaceInvadersNoFrameskip-v4  --no-render  --n-timesteps 5000  --folder logs/
+```
+
+## 将我们训练好的模型发布到 Hub 🚀
+现在既然我们看到训练后得到了良好的结果，我们就可以用一行代码将我们训练好的模型发布到 hub 🤗 上。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/notebooks/unit3/space-invaders-model.gif" alt="Space Invaders model">
+
+通过使用 `rl_zoo3.push_to_hub`，**您可以评估智能体、录制回放、生成智能体的模型卡片并将其推送到 hub**。
+
+这样：
+- 您可以**展示我们的工作** 🔥
+- 您可以**可视化您的智能体正在玩游戏** 👀
+- 您可以**与社区分享一个其他人可以使用的智能体** 💾
+- 您可以**访问排行榜 🏆 以查看您的智能体与同学们相比表现如何** 👉 https://huggingface.co/spaces/huggingface-projects/Deep-Reinforcement-Learning-Leaderboard
+
+为了能够与社区分享您的模型，还需要遵循以下三个步骤：
+
+1️⃣ （如果尚未完成）创建 HF 账户 ➡ https://huggingface.co/join
+
+2️⃣ 登录后，您需要从 Hugging Face 网站存储您的身份验证令牌。
+- 创建一个新的令牌 (https://huggingface.co/settings/tokens)，**具有写入权限**
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/notebooks/create-token.jpg" alt="Create HF Token">
+
+- 复制令牌
+- 运行以下单元格并粘贴令牌
+
+```bash
+from huggingface_hub import notebook_login # To log to our Hugging Face account to be able to upload models to the Hub.
+notebook_login()
+!git config --global credential.helper store
+```
+
+如果您不想使用 Google Colab 或 Jupyter Notebook，您需要使用以下命令代替：`huggingface-cli login`
+
+3️⃣ 我们现在准备好将训练好的智能体推送到 🤗 Hub 🔥
+
+让我们运行 push_to_hub.py 文件以将我们训练好的智能体上传到 Hub。
+
+`--repo-name `: 仓库名称
+
+`-orga`: 您的 Hugging Face 用户名
+
+`-f`: 训练好的模型文件夹所在位置（在我们的案例中是 `logs`）
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/notebooks/unit3/select-id.png" alt="Select Id">
+
+```bash
+python -m rl_zoo3.push_to_hub  --algo dqn  --env SpaceInvadersNoFrameskip-v4  --repo-name _____________________ -orga _____________________ -f logs/
+```
+
+#### 解答
+
+```bash
+python -m rl_zoo3.push_to_hub  --algo dqn  --env SpaceInvadersNoFrameskip-v4  --repo-name dqn-SpaceInvadersNoFrameskip-v4  -orga ThomasSimonini  -f logs/
+```
+
+###.
+
+恭喜 🥳 您刚刚使用 RL-Baselines-3 Zoo 训练并上传了您的第一个 Deep Q-Learning 智能体。上面的脚本应该显示了一个指向模型仓库的链接，例如 https://huggingface.co/ThomasSimonini/dqn-SpaceInvadersNoFrameskip-v4. 当您访问此链接时，您可以：
+
+- 在右侧查看您智能体的**视频预览**。
+- 点击“Files and versions"以查看仓库中的所有文件。
+- 点击“Use in stable-baselines3"以获取显示如何加载模型的代码片段。
+- 一个模型卡片 (`README.md` 文件)，其中描述了模型以及您使用的超参数。
+
+在底层，Hub 使用基于 git 的仓库（如果您不知道 git 是什么也不用担心），这意味着随着您的实验和改进智能体，您可以使用新版本更新模型。
+
+使用 [leaderboard](https://huggingface.co/spaces/huggingface-projects/Deep-Reinforcement-Learning-Leaderboard) 🏆 **比较您智能体的结果与同学们的结果**
+
+## 加载一个强大的训练好的模型 🔥
+
+- Stable-Baselines3 团队在 Hub 上上传了**超过 150 个训练好的深度强化学习智能体**。
+
+您可以在这里找到它们：👉 https://huggingface.co/sb3
+
+一些示例：
+- Asteroids: https://huggingface.co/sb3/dqn-AsteroidsNoFrameskip-v4
+- Beam Rider: https://huggingface.co/sb3/dqn-BeamRiderNoFrameskip-v4
+- Breakout: https://huggingface.co/sb3/dqn-BreakoutNoFrameskip-v4
+- Road Runner: https://huggingface.co/sb3/dqn-RoadRunnerNoFrameskip-v4
+
+让我们加载一个正在玩 Beam Rider 的智能体：https://huggingface.co/sb3/dqn-BeamRiderNoFrameskip-v4
+
+1. 我们使用 `rl_zoo3.load_from_hub` 下载模型，并将其放置在一个我们可以称之为 `rl_trained` 的新文件夹中。
+
+```bash
+# Download model and save it into the logs/ folder
+python -m rl_zoo3.load_from_hub --algo dqn --env BeamRiderNoFrameskip-v4 -orga sb3 -f rl_trained/
+```
+
+2. 让我们评估 5000 个时间步的情况
+
+```bash
+python -m rl_zoo3.enjoy --algo dqn --env BeamRiderNoFrameskip-v4 -n 5000  -f rl_trained/ --no-render
+```
+
+为什么不尝试训练您自己的**正在玩 BeamRiderNoFrameskip-v4 的深度 Q-Learning 智能体？🏆**
+
+如果您想尝试，请检查 https://huggingface.co/sb3/dqn-BeamRiderNoFrameskip-v4#hyperparameters **模型卡片**，您拥有训练好的智能体的超参数。
+
+但寻找超参数可能是一项艰巨的任务。幸运的是，我们将在下一个单元中看到，我们如何**使用 Optuna 来优化超参数 🔥**。
+
+
+## 一些额外的挑战 🏆
+
+学习**最好的方法就是亲自尝试**！
+
+在 [Leaderboard](https://huggingface.co/spaces/huggingface-projects/Deep-Reinforcement-Learning-Leaderboard) 中，您将找到您的智能体。您能进入榜首吗？
+
+以下是您可以尝试训练智能体的环境列表：
+- BeamRiderNoFrameskip-v4
+- BreakoutNoFrameskip-v4
+- EnduroNoFrameskip-v4
+- PongNoFrameskip-v4
+
+此外，**如果您想亲自学习实现 Deep Q-Learning**，您绝对应该查看 CleanRL 的实现：https://github.com/vwxyzjn/cleanrl/blob/master/cleanrl/dqn_atari.py
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit4/atari-envs.gif" alt="Environments"/>
+
+________________________________________________________________________
+恭喜完成本章！
+
+如果您仍然对这些元素感到困惑……这完全正常！**我和所有学习 RL 的人都曾有过同样的感受。**
+
+花点时间真正**掌握材料后再继续，并尝试额外的挑战**。掌握这些元素并拥有坚实的基础非常重要。
+
+在下一个单元，**我们将学习关于 [Optuna](https://optuna.org/)**。深度强化学习中最重要的任务之一是找到一组良好的训练超参数。而 Optuna 是一个帮助您自动化搜索的库。
+
+
+### 这是一门与您共同构建的课程 👷🏿‍♀️
+
+最后，我们希望根据您的反馈迭代地改进和更新课程。如果您有任何建议，请填写此表格 👉 https://forms.gle/3HgA7bEHwAmmLfwh9
+
+我们不断致力于改进我们的教程，因此**如果您在本笔记本中发现任何问题**，请 [在 GitHub Repo 上提交问题](https://github.com/huggingface/deep-rl-class/issues)。
+
+在 Bonus unit 2 见！🔥
+
+### 继续学习，保持出色 🤗

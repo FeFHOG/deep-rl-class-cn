@@ -1,0 +1,19 @@
+# Deep Q-Learning（深度 Q 学习） [[deep-q-learning]]
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit4/thumbnail.jpg" alt="第 3 单元缩略图" width="100%">
+
+
+
+在上一单元中，我们学习了第一个 Reinforcement Learning（强化学习）算法 Q-Learning，**从零实现了它**，并在 FrozenLake-v1 ☃️ 和 Taxi-v3 🚕 两个环境中进行了训练。
+
+这个简单算法取得了很好的结果，但这些环境相对简单，因为其 **state space（状态空间）是离散且较小的**（FrozenLake-v1 有 16 个不同 state，Taxi-v3 有 500 个）。相比之下，Atari 游戏的 state space 可能**包含 \\(10^{9}\\) 到 \\(10^{11}\\) 个 state**。
+
+但正如我们将看到的，在大型 state space 环境中，创建和更新 **Q-table 会变得低效**。
+
+因此，在本单元中，**我们将学习第一个 Deep Reinforcement Learning（深度强化学习）agent**：Deep Q-Learning。Deep Q-Learning 不再使用 Q-table，而是使用 Neural Network（神经网络）：网络接收一个 state，并根据该 state 近似每个 action 的 Q-value。
+
+我们还会**使用 [RL-Zoo](https://github.com/DLR-RM/rl-baselines3-zoo) 训练它玩 Space Invaders 和其他 Atari 环境**。RL-Zoo 是一个基于 Stable-Baselines 的 RL 训练框架，提供了训练、评估 agent、调优 hyperparameters、绘制结果以及录制视频的脚本。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit4/atari-envs.gif" alt="环境"/>
+
+那就开始吧！🚀

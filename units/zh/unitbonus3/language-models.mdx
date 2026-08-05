@@ -1,0 +1,45 @@
+# RL 中的 Language Models
+## LM 为 agent 编码了有用知识
+
+**Language models（LM，语言模型）**在处理文本时可以展现出令人印象深刻的能力，例如问答，甚至逐步推理。此外，通过在海量 text corpora（文本语料库）上训练，它们可以**编码多种知识，包括关于现实世界物理规律的抽象知识**（例如可以怎样使用某个物体、旋转物体后会发生什么……）。
+
+近期研究提出了一个很自然的问题：这些知识能否帮助机器人等 agent 解决日常任务？尽管相关工作取得了有趣结果，但提出的 agent 都缺少学习方法。**这一限制使这些 agent 无法适应 environment（例如纠正错误知识），也无法学习新技能。**
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit12/language.png" alt="Language Models 示意图">
+<figcaption>来源：<a href="https://ai.googleblog.com/2022/08/towards-helpful-robots-grounding.html">Towards Helpful Robots: Grounding Language in Robotic Affordances</a></figcaption>
+</figure>
+
+## LM 与 RL
+
+因此，LM 与 RL 之间可能存在协同作用：LM 可以带来关于世界的知识，而 RL 可以通过与 environment 交互来对齐并纠正这些知识。从 RL 角度看，这一点尤其有趣，因为 RL 领域大多采用 **Tabula-rasa（白板）**设置，让 agent 从头学习一切，进而导致：
+
+1) Sample inefficiency（样本效率低）
+
+2) 在人类看来出乎意料的行为
+
+作为最初尝试之一，论文 [“Grounding Large Language Models with Online Reinforcement Learning”](https://arxiv.org/abs/2302.02662v1) 研究了**使用 PPO 让 LM 适应 textual environment（文本环境）或与之对齐**的问题。研究表明，LM 中编码的知识可以让它快速适应 environment（为 sample-efficient RL agents 打开了新的方向）；而完成对齐后，这些知识还能帮助 LM 更好地 generalize（泛化）到新任务。
+
+<video src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit12/papier_v4.mp4" type="video/mp4" controls />
+
+[“Guiding Pretraining in Reinforcement Learning with Large Language Models”](https://arxiv.org/abs/2302.06692) 研究了另一条路线：保持 LM frozen（冻结），但利用其中的知识来**引导 RL agent 的 exploration（探索）**。这种方法无需在训练期间引入 human-in-the-loop（人在回路），也能引导 RL agent 采取对人类有意义、可能有用的行为。
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit12/language2.png" alt="Language Models 与 RL">
+<figcaption> 来源：<a href="https://ai.googleblog.com/2022/08/towards-helpful-robots-grounding.html"> Towards Helpful Robots: Grounding Language in Robotic Affordances</a>  </figcaption>
+</figure>
+
+这些工作仍处于非常初步的阶段，存在多项限制，例如在把 agent 的 observation 交给 LM 前，必须先将其转换成文本；与超大 LM 交互也会带来很高的 compute cost（计算成本）。
+
+## 延伸阅读
+
+如需更多信息，推荐查看以下资源：
+
+- [Google Research，2022 及未来：Robotics](https://ai.googleblog.com/2023/02/google-research-2022-beyond-robotics.html)
+- [用于 Interactive Decision-Making 的 Pre-Trained Language Models](https://arxiv.org/abs/2202.01771)
+- [Grounding Large Language Models with Online Reinforcement Learning](https://arxiv.org/abs/2302.02662v1)
+- [Guiding Pretraining in Reinforcement Learning with Large Language Models](https://arxiv.org/abs/2302.06692)
+
+## 作者
+
+本节由 <a href="https://twitter.com/ClementRomac"> Cl茅ment Romac </a> 编写。

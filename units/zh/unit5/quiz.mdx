@@ -1,0 +1,131 @@
+# 测验
+
+学习和[避免产生“能力错觉”](https://www.coursera.org/lecture/learning-how-to-learn/illusions-of-competence-BuFzf)的最佳方式**就是自我测试**。这将帮助你找到**需要巩固知识的地方**。
+
+### Q1：以下哪些工具是专门为视频游戏开发设计的？
+
+<Question
+	choices={[
+		{
+			text: "Unity (C#)",
+			explain: "",
+            correct: true,
+		},
+		{
+			text: "Unreal Engine (C++)",
+			explain: "",
+            correct: true,
+		},
+		{
+			text: "Godot (GDScript, C++, C#)",
+			explain: "",
+            correct: true,
+		},
+		{
+			text: "JetBrains' Rider",
+			explain: "虽然它对 Unity 的 C# 支持很有用，但它不是视频游戏开发 IDE",
+            correct: false,
+		},
+		{
+			text: "JetBrains' CLion",
+			explain: "虽然它对 Unreal Engine 的 C++ 支持很有用，但它不是视频游戏开发 IDE",
+            correct: false,
+		},
+		{
+			text: "Microsoft Visual Studio 和 Visual Studio Code",
+			explain: "虽然它们支持 Unity 和 Unreal Engine，但它们是一般的 IDE，并非面向视频游戏。",
+            correct: false,
+		},
+	]}
+/>
+
+### Q2：关于 Unity ML-Agents，以下哪些陈述是正确的？
+
+<Question
+	choices={[
+		{
+			text: "Unity ´Scene´ 对象可用于创建学习环境",
+			explain: "",
+            correct: true,
+		},
+		{
+			text: "Unity ML-Agents 允许你使用强化学习创建和训练智能体",
+			explain: "",
+            correct: true,
+		},
+        {
+			text: "其 `Communicator` 组件负责管理 Unity 的 C# 环境/智能体与 Python 后端之间的通信",
+			explain: "",
+            correct: true,
+		},
+        {
+			text: "训练过程使用在 PyTorch 中实现的强化学习算法",
+			explain: "",
+            correct: true,
+		},
+        {
+			text: "Unity ML-Agents 仅支持近端策略优化 (PPO)",
+			explain: "不，Unity ML-Agents 支持多种算法家族，包括将在下一节解释的 Actor-Critic",
+            correct: false,
+		},
+        {
+			text: "它包含一个 Gym Wrapper 以及其多智能体版本 `PettingZoo`",
+			explain: "",
+            correct: true,
+		},
+	]}
+/>
+
+### Q3：补全缺失的字母
+
+- 在 Unity ML-Agents 中，智能体的 Policy 被称为 b \_ \_ \_ n
+- 负责编排智能体的组件被称为 \_ c \_ \_ \_ m \_
+
+<details>
+<summary>解答</summary>
+<ul>
+	<li>b r a i n</li>
+	<li>a c a d e m y</li>
+</ul>
+</details>
+
+### Q4：用你自己的话定义什么是 `raycast`
+
+<details>
+<summary>解答</summary>
+Raycast 通常是（大多数情况下）一种线性投影，作为一种 `laser`，旨在通过物体检测碰撞。
+</details>
+
+### Q5：使用 `frames` 或 `raycasts` 捕获环境有何区别？
+
+<Question
+	choices={[
+    {
+      text: "使用 `frames` 时，环境由屏幕上的每个像素定义。使用 `raycasts` 时，我们仅发送这些像素的样本。",
+      explain: "`Raycasts` 与像素无关。它们是用于检测碰撞而生成的线性投影（激光）。",
+      correct: false,
+    },
+    {
+      text: "使用 `raycasts` 时，环境由屏幕上的每个像素定义。使用 `frames` 时，我们生成一条（通常是）线来检查它与哪些物体发生碰撞",
+      explain: "正好相反——`frames` 收集像素，`raycasts` 检查碰撞。",
+      correct: false,
+    },
+    {
+      text: "使用 `frames` 时，我们收集屏幕上的所有像素，这些像素定义了环境。使用 `raycast` 时，我们不使用像素，我们生成（通常是）线并检查它们的碰撞",
+      explain: "",
+      correct: true,
+    },
+	]}
+/>
+
+
+### Q6：列出在 Snowball 或 Pyramid 环境中训练智能体时使用的几种环境和智能体输入变量
+
+<details>
+<summary>Solution</summary>
+- 由智能体发射并检测方块、（不可见的）墙壁、石头、我们的目标、开关等的射线投射碰撞。
+- 描述智能体特征的常规输入，例如其速度。
+- 布尔变量，例如金字塔中的开关（开/关）或 SnowballTarget 中的 `can I shoot?`。
+</details>
+
+恭喜完成本测验 🥳，如果遗漏了某些内容，请花时间重新阅读本章以巩固（😏）您的知识。

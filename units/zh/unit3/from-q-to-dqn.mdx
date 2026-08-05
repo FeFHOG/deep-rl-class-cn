@@ -1,0 +1,34 @@
+# 从 Q-Learning 到 Deep Q-Learning [[from-q-to-dqn]]
+
+我们已经知道，**Q-Learning 是用来训练 Q-Function（Q 函数）的算法**。Q-Function 是一种 **action-value function（动作价值函数）**，用于确定在特定 state 下采取某个 action 的价值。
+
+<figure>
+  <img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/Q-function.jpg" alt="Q-function"/>
+</figure>
+
+字母 **Q 来自该 action 在对应 state 下的“Quality（质量）”**。
+
+在内部，Q-function 由 **Q-table 表示，表格中的每个单元格对应一个 state-action pair（状态—动作对）的价值**。你可以把 Q-table 看成 **Q-function 的记忆或速查表**。
+
+问题在于 Q-Learning 属于 *tabular method（表格型方法）*。如果 state space 和 action space **不够小，无法用数组和表格高效表示**，问题就出现了。换句话说，它**缺乏可扩展性**。
+Q-Learning 在以下小型 state space 环境中表现良好：
+
+- FrozenLake 有 16 个 state。
+- Taxi-v3 有 500 个 state。
+
+但想想我们今天要做的事：以 frames（画面帧）作为输入，训练一个 agent 学会玩更复杂的 Space Invaders。
+
+正如 **[Nikita Melkozerov 所指出的](https://twitter.com/meln1k)，Atari 环境**的 observation space（观测空间）形状为 (210, 160, 3)*，其中的值范围为 0 到 255，因此可能的 observation 数量达到 \\(256^{210 \times 160 \times 3} = 256^{100800}\\)（作为对比，可观测宇宙中大约有 \\(10^{80}\\) 个原子）。
+
+* Atari 中的单个 frame 是一幅 210x160 像素的图像。由于图像为彩色（RGB），所以有 3 个 channel（通道），形状因此是 (210, 160, 3)。每个像素的取值范围为 0 到 255。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit4/atari.jpg" alt="Atari State Space"/>
+
+因此，这里的 state space 极其庞大，为该环境创建并更新 Q-table 会非常低效。在这种情况下，最好的办法是使用参数化 Q-function \\(Q_{\theta}(s,a)\\) 来近似 Q-value。
+
+给定一个 state，这个 Neural Network 会近似该 state 下各个可能 action 的 Q-value。这正是 Deep Q-Learning 所做的事情。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/deep.jpg" alt="Deep Q-Learning"/>
+
+
+现在我们已经理解了 Deep Q-Learning，接下来进一步探究 Deep Q-Network。

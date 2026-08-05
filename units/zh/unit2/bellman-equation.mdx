@@ -1,0 +1,64 @@
+# Bellman equation（贝尔曼方程）：简化 value 估计 [[bellman-equation]]
+
+Bellman equation **简化了 state value（状态价值）或 state-action value（状态-动作价值）的计算。**
+
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/bellman.jpg" alt="Bellman equation 示意图"/>
+
+根据目前所学的内容，我们知道，要计算 \\(V(S_t)\\)（某个 state 的 value），就需要从该 state 开始计算 return（回报），并在之后始终遵循 policy。**（下面的例子使用 Greedy Policy（贪心策略）；为简化计算，我们不对 reward 进行折扣。）**
+
+因此，要计算 \\(V(S_t)\\)，需要求 expected reward（期望奖励）之和。即：
+
+<figure>
+  <img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/bellman2.jpg" alt="Bellman equation 示意图"/>
+  <figcaption>计算 State 1 的 value：假设 agent 从该 state 出发，并在之后的所有 timestep 中遵循 greedy policy（即采取能到达 value 最高 state 的 action），求其 reward 之和。</figcaption>
+</figure>
+
+接着，要计算 \\(V(S_{t+1})\\)，就需要从 state \\(S_{t+1}\\) 开始计算 return。
+
+<figure>
+  <img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/bellman3.jpg" alt="Bellman equation 示意图"/>
+  <figcaption>计算 State 2 的 value：<b>假设 agent 从该 state 出发</b>，并在之后的<b>所有 timestep 中遵循 policy</b>，求其 reward 之和。</figcaption>
+</figure>
+
+你可能已经注意到，我们会重复计算不同 state 的 value。如果需要对每个 state value 或 state-action value 都这样计算，过程会非常繁琐。
+
+不必为每个 state 或每个 state-action pair 分别计算 expected return，**我们可以使用 Bellman equation。**（提示：如果你了解 Dynamic Programming（动态规划），就会发现两者非常相似！不了解也没关系！）
+
+Bellman equation 是一个 recursive equation（递归方程），其工作方式如下：我们不必每次都从某个 state 的起点开始计算 return，而是可以把任意 state 的 value 看作：
+
+**immediate reward（即时奖励）\\(R_{t+1}\\) + 后继 state 的 discounted value（折扣价值，\\(\gamma * V(S_{t+1}) \\)）。**
+
+<figure>
+  <img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/bellman4.jpg" alt="Bellman equation 示意图"/>
+</figure>
+
+
+回到前面的例子，可以说 State 1 的 value 等于从该 state 出发时的 expected cumulative return（期望累积回报）。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/bellman2.jpg" alt="Bellman equation 示意图"/>
+
+
+计算 State 1 的 value：**假设 agent 从 State 1 出发**，并在之后的**所有 timestep 中遵循 policy**，求其 reward 之和。
+
+这等价于 \\(V(S_{t})\\) = immediate reward \\(R_{t+1}\\) + next state 的 discounted value \\(\gamma * V(S_{t+1})\\)
+
+<figure>
+  <img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/bellman6.jpg" alt="Bellman equation 示意图"/>
+  <figcaption>为简化计算，这里不进行折扣，因此 gamma = 1。</figcaption>
+</figure>
+
+为简化计算，这里不进行折扣，因此 gamma = 1。
+不过，在本单元的 Q-Learning 一节中，你会学习 gamma = 0.99 的例子。
+
+- \\(V(S_{t+1}) \\) 的 value = immediate reward \\(R_{t+2}\\) + next state 的 discounted value（\\(gamma * V(S_{t+2})\\)）。
+- 依此类推。
+
+
+
+
+
+总结一下，Bellman equation 的核心思想是：不再把每个 value 都计算为 expected return 之和——**这个过程非常漫长**；而是把 value 计算为**immediate reward + 后继 state 的 discounted value。**
+
+进入下一节之前，请思考 gamma 在 Bellman equation 中的作用。如果 gamma 非常小（例如 0.1，甚至 0），会发生什么？如果 gamma 等于 1 呢？如果 gamma 非常大，例如一百万，又会发生什么？
+

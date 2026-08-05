@@ -1,0 +1,96 @@
+# 第二次测验 [[quiz2]]
+
+学习和避免 [能力错觉](https://www.coursera.org/lecture/learning-how-to-learn/illusions-of-competence-BuFzf) 的最佳方法就是**自我测试**。这将帮助你发现**需要加强知识的领域**。
+
+
+### Q1: 什么是 Q-Learning？
+
+
+<Question
+	choices={[
+		{
+			text: "我们用来训练 Q 函数的算法",
+			explain: "",
+      correct: true
+		},
+		{
+			text: "一个价值函数",
+			explain: "它是一个动作价值函数，因为它决定了在特定状态下采取特定动作的价值",
+		},
+    {
+			text: "一个算法，用于确定在特定状态下采取特定动作的价值",
+			explain: "Q 函数是确定在特定状态下采取特定动作的价值的函数。",
+		},
+		{
+			text: "一张表格",
+      			explain: "Q-Learning 不是 Q 表。Q 函数是向 Q 表提供数据的算法。"
+		}
+	]}
+/>
+
+### Q2: 什么是 Q 表？
+
+<Question
+	choices={[
+		{
+			text: "我们在 Q-Learning 中使用的算法",
+			explain: "",
+		},
+		{
+			text: "Q 表是我们智能体的内部记忆",
+			explain: "",
+      correct: true
+		},
+    {
+			text: "在 Q 表中，每个单元格对应一个状态值",
+			explain: "每个单元格对应一个状态 - 动作对的值。而不是状态值。",
+		}
+	]}
+/>
+
+### Q3: 为什么如果我们拥有最优 Q 函数 Q*，我们就拥有最优策略？
+
+<details>
+<summary>解答</summary>
+
+因为如果我们拥有最优 Q 函数，我们就拥有最优策略，因为我们知道在每个状态下应该采取的最佳动作。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/link-value-policy.jpg" alt="value 与 policy 的联系"/>
+
+</details>
+
+### Q4: 你能解释一下 Epsilon-Greedy 策略吗？
+
+<details>
+<summary>解答</summary>
+Epsilon Greedy 策略是一种处理探索/利用权衡的策略。
+
+我们的想法是定义 epsilon ɛ = 1.0：
+
+- 以 *概率 1 — ɛ*：我们进行利用（即我们的智能体选择具有最高状态 - 动作对值的动作）。
+- 以 *概率 ɛ*：我们进行探索（尝试随机动作）。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/Q-learning-4.jpg" alt="Epsilon-greedy strategy"/>
+
+
+</details>
+
+### Q5: 我们如何更新状态 - 动作对的 Q 值？
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/q-update-ex.jpg" alt="Q-value 更新练习"/>
+
+<details>
+<summary>解答</summary>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/q-update-solution.jpg" alt="Q-value 更新练习"/>
+
+</details>
+
+
+
+### Q6: On-policy 和 Off-policy 有什么区别？
+
+<details>
+<summary>解答</summary>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/off-on-4.jpg" alt="On-policy 与 Off-policy 示意图"/>
+</details>
+
+恭喜你完成了这次测验 🥳，如果你遗漏了一些内容，请花时间重新阅读本章以加强（😏）你的知识。

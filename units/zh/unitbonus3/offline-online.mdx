@@ -1,0 +1,38 @@
+# Offline 与 Online Reinforcement Learning
+
+Deep Reinforcement Learning（RL）是一个**用于构建决策型 agent 的框架**。这些 agent 会通过**反复试错与接收 reward 这一唯一反馈**来与 environment 交互，并以此学习 optimal behavior（最优行为，即 policy）。
+
+agent 的目标**是最大化 cumulative reward（累积奖励）**，也就是 return（回报）。因为 RL 建立在 *reward hypothesis（奖励假设）*之上：所有目标都可以描述为**最大化 expected cumulative reward（期望累积奖励）**。
+
+Deep Reinforcement Learning agent **使用成批的 experience（经验）学习**。问题是，它们如何收集这些 experience？
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit12/offlinevsonlinerl.gif" alt="Bonus Unit 3 缩略图">
+<figcaption>Online 与 Offline 设置下 Reinforcement Learning 的对比，图片来自<a href="https://offline-rl.github.io/">这篇文章</a></figcaption>
+</figure>
+
+- 在 *online reinforcement learning（在线强化学习）*中——也就是我们在本课程中一直学习的方式——agent 会**直接收集数据**：通过**与 environment 交互**收集一批 experience。然后，它会立即使用这些 experience（或通过 replay buffer）进行学习，即更新 policy。
+
+但这意味着，你要么**直接在真实世界中训练 agent，要么拥有 simulator（模拟器）**。如果没有 simulator，就需要自己构建；这可能非常复杂（如何在 environment 中反映真实世界的复杂现实？）、昂贵，而且不安全（如果 simulator 存在会带来竞争优势的缺陷，agent 就会利用它们）。
+
+- 而在 *offline reinforcement learning（离线强化学习）*中，agent 只会**使用从其他 agent 或 human demonstrations（人类示范）中收集的数据**，**不会与 environment 交互**。
+
+流程如下：
+- 使用一个或多个 policy 和／或人类交互来**创建 dataset（数据集）**。
+- 在该 dataset 上运行 **offline RL**，学习一个 policy。
+
+这种方法有一个缺点：*counterfactual queries problem（反事实查询问题）*。如果 agent **决定执行一个 dataset 中没有对应数据的行为，我们该怎么办？** 例如，它想在十字路口右转，但我们并没有这条 trajectory（轨迹）。
+
+这个问题已经有一些解决方案。如果想进一步了解 offline reinforcement learning，可以[观看这个视频](https://www.youtube.com/watch?v=k08N5a0gG0A)。
+
+## 延伸阅读
+
+如需更多信息，推荐查看以下资源：
+
+- [Offline Reinforcement Learning，Sergei Levine 的演讲](https://www.youtube.com/watch?v=qgZPZREor5I)
+- [Offline Reinforcement Learning：教程、综述与开放问题展望](https://arxiv.org/abs/2005.01643)
+
+## 作者
+
+本节由 <a href="https://twitter.com/ThomasSimonini"> Thomas Simonini</a> 编写。
+

@@ -1,0 +1,39 @@
+# Pyramid 环境
+
+这个环境的目标是训练 agent **拿到 Pyramid 顶部的金砖。为此，它需要按下按钮生成 Pyramid，移动到 Pyramid 旁将它撞倒，再前往顶部的金砖**。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit7/pyramids.png" alt="Pyramid 环境"/>
+
+
+## Reward function（奖励函数）
+
+Reward function 如下：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit7/pyramids-reward.png" alt="Pyramid 环境"/>
+
+对应的代码如下：
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit7/pyramids-reward-code.png" alt="Pyramid Reward"/>
+
+为了训练这个寻找按钮、继而寻找并摧毁 Pyramid 的新 agent，我们会组合使用两种 reward：
+
+- 由环境提供的 *extrinsic reward（外在奖励）*（如上图所示）。
+- 以及一种称为 **curiosity（好奇心）**的 *intrinsic reward（内在奖励）*。后者会**驱使 agent 保持好奇，换句话说，就是更充分地探索环境**。
+
+如果你想进一步了解 curiosity，下一节（选修）会介绍它的基本原理。
+
+## Observation space（观测空间）
+
+在 observation 方面，我们**使用 148 条 raycast（射线检测），每条都能检测物体**（开关、砖块、金砖和墙壁）。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit7/pyramids_raycasts.png"/>
+
+我们还会使用一个**表示开关状态的 boolean variable（布尔变量）**（是否打开了生成 Pyramid 的开关），以及一个**包含 agent 速度的 vector（向量）**。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit7/pyramids-obs-code.png" alt="Pyramid observation 代码"/>
+
+
+## Action space（动作空间）
+
+Action space 是**离散的**，包含四个可能的 action：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit7/pyramids-action.png" alt="Pyramid 环境"/>

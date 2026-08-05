@@ -1,0 +1,139 @@
+# 测验
+
+学习和避免 [能力错觉](https://www.coursera.org/lecture/learning-how-to-learn/illusions-of-competence-BuFzf) 的最佳方式**就是自我测试**。这将帮助你找到**需要巩固知识的领域**。
+
+
+### Q1: 在比较不同类型的多智能体环境时，选择更合适的选项
+
+- 你的智能体旨在在 ____ 环境中最大化共同利益
+- 你的智能体旨在在 ____ 环境中最大化共同利益的同时最小化对手的利益
+
+<Question
+	choices={[
+		{
+			text: "competitive, cooperative",
+			explain: "在 cooperative environment 中要最大化共同利益；而在 competitive environment 中，还要设法降低对手的得分",
+   			correct: false,
+		},
+   		{
+			text: "cooperative, competitive",
+			explain: "",
+   			correct: true,
+		},
+	]}
+/>
+
+### Q2: 关于 `decentralized` 学习，以下哪些陈述是正确的？
+
+<Question
+	choices={[
+		{
+			text: "每个 agent 都独立于其他 agent 进行训练",
+			explain: "",
+      		correct: true,
+		},
+    	{
+			text: "来自其他 agent 的 input 只会被视为 environment data",
+			explain: "",
+			correct: true,
+		},
+		{
+			text: "把其他 agent 视为 environment 的一部分，会使 environment 变得 stationary",
+			explain: "在 decentralized learning 中，agent 会忽略其他 agent 的存在，并把它们视为 environment 的一部分。但这意味着 environment 会不断变化，因而成为 non-stationary。",
+			correct: false,
+		},
+	]}
+/>
+
+
+### Q3: 关于 `centralized` 学习，以下哪些陈述是正确的？
+
+<Question
+	choices={[
+		{
+			text: "它根据所有 agent 的交互经验学习一个共同 policy",
+			explain: "",
+      		correct: true,
+		},
+    	{
+			text: "reward 是 global 的",
+			explain: "",
+			correct: true,
+		},
+		{
+			text: "使用这种方法时，environment 是 stationary 的",
+			explain: "",
+			correct: true,
+		},
+	]}
+/>
+
+### Q4: 用你自己的话解释 `Self-Play` 方法
+
+<details>
+<summary>解答</summary>
+
+`Self-play` 是一种实例化与对手具有相同策略的智能体副本的方法，从而使你的智能体能够从具有相同训练水平的智能体中学习。
+
+</details>
+
+### Q5: 在配置 `Self-play` 时，有几个参数非常重要。你能根据定义识别出我们指的是哪个参数吗？
+
+- 与当前自我对战的概率，或与来自池中的对手对战的概率
+- 你可以面对的对手训练水平的多样性（分散度）
+- 生成新对手之前的训练步数
+- 对手变化率
+
+<Question
+	choices={[
+   		 {
+			text: "window, play_against_latest_model_ratio, save_steps, swap_steps+team_change",
+			explain: "",
+      		correct: false,
+		},
+		{
+			text: "play_against_latest_model_ratio, save_steps, window, swap_steps+team_change",
+			explain: "",
+			correct: false,
+		},
+		{
+			text: "play_against_latest_model_ratio, window, save_steps, swap_steps+team_change",
+			explain: "",
+			correct: true,
+		},
+    	{
+			text: "swap_steps+team_change, save_steps, play_against_latest_model_ratio, window",
+			explain: "",
+      		correct: false,
+		},
+	]}
+/>
+
+### Q6: 使用 ELO 评分的主要动机是什么？
+
+<Question
+	choices={[
+   		 {
+			text: "score 会考虑你与对手之间的 skill 差异",
+			explain: "",
+      		correct: true,
+		},
+		{
+			text: "根据比赛结果与 agent 的水平，转移的 point 数量可能不同，但双方 point 的总和始终不变",
+			explain: "",
+			correct: true,
+		},
+		{
+			text: "agent 很容易长期保持较高的 rating",
+			explain: "这称为 `Rating deflation`：要长期保持高 rating，需要具备很强的 skill",
+			correct: false,
+		},
+    	{
+			text: "它很擅长计算团队中每名 player 的个人贡献",
+			explain: "ELO 使用整个团队取得的 score，但不会计算个人贡献",
+      		correct: false,
+		},
+	]}
+/>
+
+恭喜你完成了这次测验 🥳，如果你遗漏了一些内容，请花时间重新阅读本章以巩固（😏）你的知识。

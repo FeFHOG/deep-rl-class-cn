@@ -1,0 +1,17 @@
+# PPO 背后的直觉 [[the-intuition-behind-ppo]]
+
+
+Proximal Policy Optimization（PPO，近端策略优化）的核心思想，是限制每个 training epoch（训练轮次）中 policy 的变化，以提高训练稳定性：**我们希望避免过大的 policy update（策略更新）。**
+
+这样做有两个原因：
+- 经验表明，训练时较小的 policy update **更有可能收敛到 optimal solution（最优解）。**
+- policy update 中迈出过大一步，可能会导致“off the cliff”（得到一个糟糕的 policy），**并且需要很长时间才能恢复，甚至根本无法恢复。**
+
+<figure class="image table text-center m-0 w-full">
+  <img class="center" src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/cliff.jpg" alt="Policy Update 悬崖"/>
+  <figcaption>使用更小的 policy update 提高训练稳定性</figcaption>
+  <figcaption>修改自 RL — Proximal Policy Optimization (PPO) <a href="https://jonathan-hui.medium.com/rl-proximal-policy-optimization-ppo-explained-77f014ec3f12">Jonathan Hui 的讲解</a></figcaption>
+</figure>
+
+**因此，在 PPO 中，我们会保守地更新 policy**。为此，需要计算当前 policy 与旧 policy 的 ratio（比率），以衡量当前 policy 相比之前发生了多大变化。然后把这个 ratio clip（裁剪）到 \\( [1 - \epsilon, 1 + \epsilon] \\) 范围内，这意味着我们会**消除让当前 policy 偏离旧 policy 过远的激励（这也正是 proximal policy 一词的由来）。**
+

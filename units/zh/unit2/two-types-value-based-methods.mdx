@@ -1,0 +1,85 @@
+# 两种基于价值的方法 [[two-types-value-based-methods]]
+
+在基于价值的方法中，我们学习一个**价值函数**，它将状态映射到处于该状态的**期望价值**。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/vbm-1.jpg" alt="Value-based methods"/>
+
+一个状态的价值是智能体如果**从该状态开始**，然后**按照我们的策略行动**所能获得的**期望折扣回报**。
+
+<Tip>
+但这“按照我们的策略行动”是什么意思呢？毕竟，在基于价值的方法中，我们没有策略，因为我们训练的是价值函数而不是策略。
+</Tip>
+
+请记住，**RL 智能体的目标是最优策略 π\***。
+
+为了找到最优策略，我们学习了两种不同的方法：
+
+- *基于策略的方法：* **直接训练策略**以根据状态选择采取什么行动（或者在该状态下采取行动的分布）。在这种情况下，我们**没有价值函数**。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/two-approaches-2.jpg" alt="两种 RL 方法"/>
+
+策略以状态为输入，输出在该状态下应采取的行动（确定性策略：给定一个状态输出一个行动，与输出行动分布的随机策略相反）。
+
+因此，**我们不是手动定义策略的行为；训练过程将定义它**。
+
+- *基于价值的方法：* **间接地，通过训练一个价值函数**，该函数输出状态或状态 - 行动对的价值。给定这个价值函数，我们的策略**将采取行动**。
+
+由于策略没有被训练/学习，**我们需要指定其行为**。例如，如果我们想要一个策略，给定价值函数后，总是采取能带来最大回报的行动，**我们将创建一个贪婪策略 (Greedy Policy)**。
+
+<figure>
+  <img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/two-approaches-3.jpg" alt="两种 RL 方法"/>
+  <figcaption>给定一个状态，我们训练的动作价值函数 (action-value function) 输出该状态下每个行动的价值。然后，我们预定义的贪婪策略 (Greedy Policy) 选择给定状态或状态 - 行动对下能产生最高价值的行动。</figcaption>
+</figure>
+
+因此，无论你使用什么方法来解决你的问题，**你都会有一个策略**。在基于价值的方法中，你不训练策略：你的策略**只是一个简单的预定义函数**（例如，贪婪策略），它利用价值函数给出的值来选择行动。
+
+所以区别在于：
+
+- 在基于策略的训练中，**最优策略 (记为 π\*) 是通过直接训练策略找到的**。
+- 在基于价值的训练中，**找到最优价值函数 (记为 Q\* 或 V\*，我们稍后将研究它们的区别) 会导致拥有最优策略**。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/link-value-policy.jpg" alt="value 与 policy 的联系"/>
+
+事实上，大多数时候，在基于价值的方法中，你会使用**ε-贪婪策略 (Epsilon-Greedy Policy)** 来处理探索/利用的权衡；我们将在本单元的第二部分讨论 Q-Learning 时谈到这一点。
+
+正如我们上面提到的，我们有两种类型的基于价值的函数：
+
+## 状态价值函数 [[state-value-function]]
+
+我们在策略 π 下将状态价值函数写为：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/state-value-function-1.jpg" alt="State-value function 示意图"/>
+
+对于每个状态，状态价值函数输出如果智能体**从该状态开始**，然后之后永远遵循该策略（如果你愿意，即所有未来的时间步）的期望回报。
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/state-value-function-2.jpg" alt="State-value function 示意图"/>
+  <figcaption>如果我们取值为 -7 的状态：这是从该状态开始并根据我们的策略（贪婪策略）采取行动后的期望回报，所以是：右，右，右，下，下，右，右。</figcaption>
+</figure>
+
+## 动作价值函数 [[action-value-function]]
+
+在动作价值函数中，对于每个状态 - 行动对，动作价值函数**输出期望回报**，如果智能体在该状态下开始，采取该行动，然后之后永远遵循该策略。
+
+采取 action \\(a\\)、处于 state \\(s\\) 并遵循 policy \\(π\\) 时的 value 是：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/action-state-value-function-1.jpg" alt="Action-value function 示意图"/>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/action-state-value-function-2.jpg" alt="Action-value function 示意图"/>
+
+
+我们看到区别在于：
+
+- 对于状态价值函数，我们计算**状态 \\(S_t\\) 的价值**
+- 对于动作价值函数，我们计算**状态 - 行动对 ( \\(S_t, A_t\\) ) 的价值**，即在该状态下采取该行动的价值。
+
+<figure>
+  <img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/two-types.jpg" alt="两类 value function"/>
+  <figcaption>
+注意：我们并没有为动作价值函数的示例填满所有的状态 - 行动对</figcaption>
+</figure>
+
+无论哪种情况，无论我们选择哪种价值函数（状态价值函数或动作价值函数），**返回的值都是期望回报**。
+
+然而，问题在于，**要计算每个状态或状态 - 行动对的每个值，我们需要对智能体如果从该状态开始所能获得的所有奖励求和**。
+
+这可能是一个计算昂贵的过程，而**Bellman equation（贝尔曼方程） 正是为此而来帮助我们**。

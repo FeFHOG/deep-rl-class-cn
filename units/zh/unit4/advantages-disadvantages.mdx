@@ -1,0 +1,74 @@
+# Policy Gradient methods 的优缺点
+
+此时你可能会问：“Deep Q-Learning 已经很出色了！为什么还要使用 Policy Gradient methods？”为了回答这个问题，我们来分析 **Policy Gradient methods 的优点和缺点**。
+
+## 优点
+
+与 Value-based methods 相比，它有多项优势。下面来看其中几项：
+
+### 易于集成
+
+我们可以直接估计 Policy，无需存储额外数据（action-value）。
+
+### Policy Gradient methods 能够学习 stochastic Policy
+
+Policy Gradient methods 可以**学习 stochastic Policy（随机策略），而 value function 做不到**。
+
+这会带来两个结果：
+
+1. 我们**不必手动实现 exploration/exploitation trade-off（探索与利用的权衡）**。由于输出的是 action 的 probability distribution，agent 在探索 **state space 时不会总是沿着同一条 trajectory 行动**。
+
+2. 我们还能摆脱 **perceptual aliasing（感知混淆）**问题。Perceptual aliasing 指两个 state 看起来相同（或确实相同），却需要采取不同 action 的情况。
+
+举个例子：我们有一台智能吸尘器，它的目标是吸走灰尘，同时避免伤害仓鼠。
+
+<figure class="image table text-center m-0 w-full">
+  <img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit6/hamster1.jpg" alt="仓鼠示例 1"/>
+</figure>
+
+吸尘器只能感知墙壁的位置。
+
+问题在于，**两个红色 state 都是 aliased state（混淆状态），因为 agent 在两处感知到的都是上方和下方各有一面墙**。
+
+<figure class="image table text-center m-0 w-full">
+  <img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit6/hamster2.jpg" alt="仓鼠示例 2"/>
+</figure>
+
+在 deterministic Policy（确定性策略）下，Policy 会让吸尘器处于红色 state 时始终向右或始终向左。**无论哪种情况，agent 都会被困住，永远无法吸到灰尘**。
+
+使用 Value-based Reinforcement Learning 算法时，我们学习的是一种 **quasi-deterministic Policy（准确定性策略）**（“epsilon-greedy strategy”）。因此，agent 可能要**花很长时间才能找到灰尘**。
+
+而 optimal stochastic Policy 在红色 state 下**会随机向左或向右移动**。因此，**它不会被困住，并且有很大概率到达 goal state**。
+
+<figure class="image table text-center m-0 w-full">
+  <img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit6/hamster3.jpg" alt="仓鼠示例 3"/>
+</figure>
+
+### Policy Gradient methods 在高维与连续 action space 中更有效
+
+Deep Q-Learning 的问题在于，给定当前 state 后，它在每个 timestep 的**预测都要为每个可能的 action 分配一个分数（最大 expected future reward）**。
+
+但如果 action 有无限多种可能呢？
+
+例如，自动驾驶汽车在每个 state 下都有近乎无限的 action 可选（方向盘转动 15°、17.2°、19.4°、鸣笛等）。**我们必须为每个可能的 action 输出一个 Q-value**！而且，**从连续输出中找出最大值 action 本身就是一个优化问题**！
+
+Policy Gradient methods 则输出 **action 的 probability distribution**。
+
+### Policy Gradient methods 具有更好的 convergence 性质
+
+在 Value-based methods 中，我们使用一种激进的运算来**改变 value function：取 Q-estimate 的最大值**。
+因此，即使 estimated action-value 只发生极小变化，只要它让另一个 action 成为最大值，action probability 就可能剧烈改变。
+
+例如，训练中某一步的最佳 action 是向左（Q-value 为 0.22），而下一步变成向右（因为向右的 Q-value 变为 0.23），Policy 就会发生剧烈变化：现在它大部分时间都会向右，而不是向左。
+
+而在 Policy Gradient methods 中，stochastic Policy 的 action preference（采取 action 的概率）会**随时间平滑变化**。
+
+## 缺点
+
+当然，Policy Gradient methods 也有一些缺点：
+
+- **Policy Gradient methods 经常收敛到 local maximum（局部最大值），而不是 global optimum（全局最优解）。**
+- Policy Gradient 的推进速度较慢，**必须一步一步进行，训练可能耗时更长（效率较低）**。
+- Policy Gradient 可能具有较高 variance（方差）。我们会在 Actor-Critic 单元中了解原因以及解决方法。
+
+👉 如果想更深入地了解 Policy Gradient methods 的优缺点，可以[观看这个视频](https://youtu.be/y3oqOjHilio)。

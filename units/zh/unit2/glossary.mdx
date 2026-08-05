@@ -1,0 +1,48 @@
+# 术语表 [[glossary]]
+
+这份术语表由社区共同创建，欢迎贡献内容！
+
+
+### 寻找 optimal policy（最优策略）的策略
+
+- **Policy-based methods（基于策略的方法）。**policy 通常使用 neural network（神经网络）训练，根据给定 state 选择要采取的 action。在这种情况下，由 neural network 直接输出 agent 应采取的 action，而不是使用 value function。根据从 environment 获得的 experience（经验），neural network 会不断重新调整，并给出更好的 action。
+- **Value-based methods（基于价值的方法）。**这种方法训练 value function（价值函数），输出 state 或 state-action pair（状态-动作对）的 value，以此表示 policy。但这个 value 并不直接规定 agent 应采取什么 action。我们还需要根据 value function 的输出，指定 agent 的行为。例如，可以采用始终选择能带来最大 reward 的 action 的 policy（Greedy Policy，贪心策略）。总之，这里的 policy 是 Greedy Policy（或用户选择的其他决策规则），它使用 value function 提供的 value 来决定采取哪些 action。
+
+### Value-based methods 中的两种主要策略
+
+- **State-value function（状态价值函数）。**对于每个 state，state-value function 表示 agent 从该 state 出发，并遵循 policy 直至结束时的 expected return（期望回报）。
+- **Action-value function（动作价值函数）。**与 state-value function 不同，action-value function 会针对每个 state-action pair，计算 agent 从该 state 出发、采取该 action，并在之后始终遵循 policy 时的 expected return。
+
+### Epsilon-greedy strategy（ε-greedy 策略）：
+
+- Reinforcement Learning 中用于平衡 exploration（探索）与 exploitation（利用）的常用策略。
+- 以 1-epsilon 的概率选择 expected reward 最高的 action。
+- 以 epsilon 的概率随机选择 action。
+- epsilon 通常会随时间逐渐减小，使重心转向 exploitation。
+
+### Greedy strategy（贪心策略）：
+
+- 根据当前掌握的 environment 信息，始终选择预计能带来最高 reward 的 action（只进行 exploitation）。
+- 始终选择 expected reward 最高的 action。
+- 不包含任何 exploration。
+- 在具有不确定性或 optimal action 未知的 environment 中可能处于劣势。
+
+### Off-policy 与 on-policy algorithm
+
+- **Off-policy algorithm（离策略算法）：**训练阶段与 inference（推理）阶段使用不同的 policy。
+- **On-policy algorithm（同策略算法）：**训练与 inference 阶段使用相同的 policy。
+
+### Monte Carlo 与 Temporal Difference learning strategy
+
+- **Monte Carlo（MC，蒙特卡洛）：**在 episode 结束时学习。使用 MC 时，我们会等待 episode 结束，再根据一个完整 episode 更新 value function（或 policy function）。
+
+- **Temporal Difference（TD，时序差分）：**在每个 step 学习。使用 TD Learning 时，无需等待完整 episode，就会在每个 step 更新 value function（或 policy function）。
+
+如果你想帮助改进课程，可以[发起 Pull Request。](https://github.com/huggingface/deep-rl-class/pulls)
+
+感谢以下贡献者，这份术语表才得以完成：
+
+- [Ramón Rueda](https://github.com/ramon-rd)
+- [Hasarindu Perera](https://github.com/hasarinduperera/)
+- [Arkady Arkhangorodsky](https://github.com/arkadyark/)
+

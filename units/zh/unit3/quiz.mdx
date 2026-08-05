@@ -1,0 +1,104 @@
+# 测验 [[quiz]]
+
+学习和避免[能力错觉](https://www.coursera.org/lecture/learning-how-to-learn/illusions-of-competence-BuFzf)的最佳方式**是自我测试**。这将帮助你找到**需要巩固知识的地方**。
+
+### Q1: 我们提到 Q-Learning 是一种表格方法（tabular method）。什么是表格方法？
+
+<details>
+<summary>解答</summary>
+
+*Tabular methods*（表格方法）是一类问题，其状态空间和动作空间足够小，以至于可以将价值函数**近似表示为数组和表格**。例如，**Q-Learning 是一种表格方法**，因为我们使用表格来表示状态与动作值的对。
+
+
+</details>
+
+### Q2: 为什么我们不能使用经典的 Q-Learning 来解决 Atari 游戏？
+
+<Question
+	choices={[
+		{
+			text: "Atari 环境对 Q-Learning 来说太快了",
+			explain: ""
+		},
+		{
+			text: "Atari 环境的观测空间很大。因此，创建和更新 Q-Table 将不会高效",
+			explain: "",
+      correct: true
+		}
+	]}
+/>
+
+
+### Q3: 为什么我们在 Deep Q-Learning 中使用帧作为输入时，要将四个帧堆叠在一起？
+
+<details>
+<summary>解答</summary>
+
+我们将帧堆叠在一起，因为它有助于我们**处理时间限制问题**：单帧不足以捕捉时间信息。
+例如，在 Pong 游戏中，如果我们的智能体**只获得一帧，它将无法知道球的方向**。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit4/temporal-limitation.jpg" alt="时间限制"/>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit4/temporal-limitation-2.jpg" alt="时间限制"/>
+
+
+</details>
+
+
+### Q4: Deep Q-Learning 的两个阶段是什么？
+
+<Question
+	choices={[
+		{
+			text: "采样（Sampling）",
+			explain: "我们执行动作，并将观察到的经验元组存储在重放记忆中。",
+      correct: true,
+		},
+		{
+			text: "洗牌（Shuffling）",
+			explain: "",
+		},
+    {
+      text: "重新排序（Reranking）",
+      explain: "",
+    },
+    {
+			text: "训练（Training）",
+			explain: "我们随机选择一小批元组，并使用梯度下降更新步骤从中学习。",
+      correct: true,
+		}
+	]}
+/>
+
+### Q5: 为什么我们在 Deep Q-Learning 中创建重放记忆（replay memory）？
+
+<details>
+   <summary>解答</summary>
+
+**1. 在训练期间更高效地利用经验**
+
+通常，在在线强化学习中，智能体与环境交互，获得经验（状态、动作、奖励和下一状态），从中学习（更新神经网络），然后丢弃它们。这并不高效。
+但是，通过经验重放（experience replay），**我们创建一个重放缓冲区，保存可以在训练期间重用的经验样本**。
+
+**2. 避免遗忘之前的经验并减少经验之间的相关性**
+
+如果我们给神经网络提供顺序的经验样本，会出现的问题是它**倾向于随着新经验的覆盖而遗忘之前的经验**。例如，如果我们处于第一关，然后是第二关（两者不同），我们的智能体可能会忘记如何在第一关中行为和操作。
+
+
+</details>
+
+### Q6: 我们如何使用 Double Deep Q-Learning？
+
+
+<details>
+  <summary>解答</summary>
+
+在计算 Q 目标时，我们使用两个网络将动作选择与目标 Q 值生成解耦。我们：
+
+- 使用我们的 *DQN 网络* 来**选择下一状态应采取的最佳动作**（具有最高 Q 值的动作）。
+
+- 使用我们的 *目标网络（Target network）* 来计算**在下一状态采取该动作的目标 Q 值**。
+
+</details>
+
+
+恭喜你完成了这次测验 🥳，如果你遗漏了一些内容，请花时间重新阅读本章以巩固（😏）你的知识。

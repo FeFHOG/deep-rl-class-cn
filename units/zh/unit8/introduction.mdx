@@ -1,0 +1,24 @@
+# 简介 [[introduction]]
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/thumbnail.png" alt="Unit 8"/>
+
+在 Unit 6 中，我们学习了 Advantage Actor Critic（A2C，优势演员—评论家）。这是一种结合 value-based 和 policy-based methods 的混合架构，通过以下组件降低 variance（方差），从而稳定训练：
+
+- *Actor*：控制**我们的 agent 如何行动**（policy-based method）。
+- *Critic*：衡量**所选 action 有多好**（value-based method）。
+
+今天，我们将学习 Proximal Policy Optimization（PPO，近端策略优化）。这种架构会**避免幅度过大的 policy update（策略更新），从而提高 agent 的训练稳定性**。为此，我们用一个 ratio（比率）表示当前 policy 与旧 policy 的差异，并将这个 ratio clip（裁剪）到特定范围 \\( [1 - \epsilon, 1 + \epsilon] \\) 内。
+
+这样可以确保 **policy update 不会过大，从而让训练更加稳定。**
+
+本单元分为两部分：
+- 第一部分将介绍 PPO 背后的理论，并以 [CleanRL](https://github.com/vwxyzjn/cleanrl) 实现为参考，从头编写 PPO agent。为了测试其 robustness（稳健性），你将使用 LunarLander-v2。LunarLander-v2 **是你刚开始本课程时使用的第一个 environment**。当时你还不了解 PPO 的工作原理，而现在，**你已经可以从头编写并训练它了。是不是很不可思议 🤩**。
+- 第二部分将使用 [Sample-Factory](https://samplefactory.dev/) 深入研究 PPO optimization（优化），并训练 agent 玩 VizDoom（Doom 的开源版本）。
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit10/environments.png" alt="环境"/>
+<figcaption>这些是你将用来训练 agent 的 environment：VizDoom environments</figcaption>
+</figure>
+
+听起来很有趣吧？开始学习！🚀
+

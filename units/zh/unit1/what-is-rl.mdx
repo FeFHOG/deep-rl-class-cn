@@ -1,0 +1,41 @@
+# 什么是 Reinforcement Learning（强化学习）？ [[what-is-reinforcement-learning]]
+
+要理解 Reinforcement Learning，我们先从全局视角出发。
+
+## 全局视角 [[the-big-picture]]
+
+Reinforcement Learning 背后的思想是：agent（智能体，一种 AI）通过**与 environment（环境）交互**（反复试错），并因所执行的 action（动作）而**接收 reward（奖励，可以是负值或正值）**作为反馈，从 environment 中学习。
+
+通过与 environment 交互进行学习，**源自我们的日常经验。**
+
+例如，假设你让从未玩过某款电子游戏的弟弟坐在游戏前，交给他一个手柄，然后让他自己玩。
+
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/Illustration_1.jpg" alt="示意图 1" width="100%">
+
+你的弟弟按下右方向键（action），与 environment（电子游戏）交互。他得到了一枚金币，也就是 +1 reward。这个正向反馈让他明白：在这个游戏里，**必须收集金币。**
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/Illustration_2.jpg" alt="示意图 2" width="100%">
+
+但接着，**他再次按下右方向键**，撞上了敌人。角色死亡，因此获得 -1 reward。
+
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/Illustration_3.jpg" alt="示意图 3" width="100%">
+
+通过反复试错与 environment 交互，你的弟弟逐渐明白：**在这个 environment 中需要收集金币，同时避开敌人。**
+
+即使**没有任何监督**，孩子玩这个游戏的水平也会越来越高。
+
+人类和动物正是这样学习的——**通过交互来学习。**Reinforcement Learning 只不过是一种**从 action 中学习的计算方法。**
+
+
+### 正式定义 [[a-formal-definition]]
+
+现在可以给出正式定义：
+
+<Tip>
+Reinforcement Learning 是一个用于解决 control task（控制任务，也称为决策问题）的框架。我们构建 agent，让它通过反复试错与 environment 交互，并接收 reward（正值或负值）作为唯一反馈，从而向 environment 学习。
+</Tip>
+
+那么，Reinforcement Learning 究竟如何工作呢？
+

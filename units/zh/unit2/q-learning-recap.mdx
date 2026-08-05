@@ -1,0 +1,25 @@
+# Q-Learning 回顾 [[q-learning-recap]]
+
+
+*Q-Learning* **是一种具有以下特点的 RL 算法**：
+
+- 训练 *Q-function（Q 函数）*。它是一种 **action-value function（动作价值函数）**，在内部存储中以 *Q-table（Q 表）*编码，**其中包含所有 state-action pair（状态-动作对）的 value。**
+
+- 给定 state 和 action 后，Q-function 会**在 Q-table 中查找对应的 value。**
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/Q-function-2.jpg" alt="Q-function"  width="100%"/>
+
+- 训练完成后，**我们会得到 optimal Q-function（最优 Q 函数），也就等价于得到 optimal Q-table。**
+
+- 如果**拥有 optimal Q-function**，也就拥有了 optimal policy，因为我们**知道每个 state 下应采取的最佳 action。**
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/link-value-policy.jpg" alt="value 与 policy 的联系"  width="100%"/>
+
+但是，在训练之初，**Q-table 并没有用，因为它为每个 state-action pair 给出的都是任意值（大多数情况下，我们会把 Q-table 初始化为全 0）**。不过，随着我们探索 environment 并更新 Q-table，它会给出越来越准确的近似值。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/notebooks/unit2/q-learning.jpeg" alt="Q-learning 示意图" width="100%"/>
+
+以下是 Q-Learning 的 pseudocode（伪代码）：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/Q-learning-2.jpg" alt="Q-Learning" width="100%"/>
+

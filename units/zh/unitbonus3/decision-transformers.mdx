@@ -1,0 +1,32 @@
+# Decision Transformers
+
+Decision Transformer model（模型）由 Chen L. 等人在论文 [“Decision Transformer: Reinforcement Learning via Sequence Modeling”](https://arxiv.org/abs/2106.01345) 中提出。它把 Reinforcement Learning 抽象为一个 conditional-sequence modeling（条件序列建模）问题。
+
+核心思想是：我们不再使用 RL methods 训练 policy（例如拟合 value function，并由它告诉我们该采取什么 action 才能最大化 return，即 cumulative reward），而是**使用 sequence modeling algorithm（序列建模算法）Transformer；给定 desired return（目标回报）、过去的 state 和 action 后，它会生成未来 action，以实现这个 desired return**。
+这是一个以 desired return、过去 state 和 action 为条件的 autoregressive model（自回归模型），用于生成能够实现 desired return 的未来 action。
+
+这彻底改变了 Reinforcement Learning 的范式，因为我们使用 generative trajectory modeling（生成式轨迹建模，即对 state、action 与 reward 序列的 joint distribution 建模）来替代传统 RL algorithms。也就是说，在 Decision Transformers 中，我们不会直接最大化 return，而是生成一系列能够实现 desired return 的未来 action。
+
+🤗 Transformers 团队已经把 Decision Transformer 这种 Offline Reinforcement Learning（离线强化学习）方法集成进 library 和 Hugging Face Hub。
+
+## 了解 Decision Transformers
+
+若想进一步了解 Decision Transformers，请阅读我们的博客文章 [Hugging Face 上的 Decision Transformers 简介](https://huggingface.co/blog/decision-transformers)。
+
+## 训练你的第一个 Decision Transformer
+
+通过 [Hugging Face 上的 Decision Transformers 简介](https://huggingface.co/blog/decision-transformers) 了解其工作原理后，你就可以从头训练第一个 Offline Decision Transformer model，让 half-cheetah 跑起来。
+
+从这里开始教程 👉 https://huggingface.co/blog/train-decision-transformers
+
+## 延伸阅读
+
+如需更多信息，推荐查看以下资源：
+
+- [Decision Transformer: Reinforcement Learning via Sequence Modeling](https://arxiv.org/abs/2106.01345)
+- [Online Decision Transformer](https://arxiv.org/abs/2202.05607)
+
+## 作者
+
+本节由 <a href="https://twitter.com/edwardbeeching">Edward Beeching</a> 编写。
+

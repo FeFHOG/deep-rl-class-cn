@@ -1,0 +1,69 @@
+# 引入Clipped Surrogate Objective（截断替代目标函数）
+## 回顾：策略目标函数
+
+让我们回顾一下在 Reinforce 算法中需要优化的目标是什么：
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/lpg.jpg" alt="Reinforce"/>
+
+其核心思想是：通过对该函数进行梯度上升步（等价于对该函数的负值进行梯度下降），我们可以**促使智能体采取能带来更高奖励的行动，并避免有害行动**。
+
+然而，问题出在步长上：
+- 步长太小，**训练过程过于缓慢**
+- 步长太大，**训练过程中的波动过大**
+
+在 PPO 中，我们的想法是通过一个新的目标函数——*Clipped Surrogate Objective（截断替代目标函数）（Clipped surrogate objective function）* 来约束策略更新，该函数**利用截断（clip）机制将策略的变化限制在一个较小的范围内**。
+
+这个新函数**旨在避免破坏性的权重更新**：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/ppo-surrogate.jpg" alt="PPO surrogate function 示意图"/>
+
+让我们逐一研究各个部分，以理解其工作原理。
+
+## 比率函数（Ratio Function）
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/ratio1.jpg" alt="probability ratio 示意图"/>
+
+该比率的计算方式如下：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/ratio2.jpg" alt="probability ratio 示意图"/>
+
+它表示在当前 policy 下采取 action \\( a_t \\)（此时 state 为 \\( s_t \\)）的概率，除以旧 policy 下采取同一 action 的概率。
+
+正如所见，\\( r_t(\theta) \\) 表示当前策略与旧策略之间的概率比率：
+
+- 如果 \\( r_t(\theta) > 1 \\)，则**在当前 policy 下采取 action \\( a_t \\)（state 为 \\( s_t \\)）的概率高于旧 policy**。
+- 如果 \\( r_t(\theta) \\) 介于 0 和 1 之间，则**该动作在当前策略下的概率低于旧策略**。
+
+因此，这个概率比率是**估算旧策略与当前策略之间差异的一种简便方法**。
+
+## Clipped Surrogate Objective（截断替代目标函数）中的未截断部分
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/unclipped1.jpg" alt="PPO"/>
+
+该比率**可以替代我们在策略目标函数中使用的对数概率**。这给出了新目标函数的左半部分：将比率乘以优势函数（advantage）。
+<figure class="image table text-center m-0 w-full">
+  <img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/unclipped2.jpg" alt="PPO"/>
+  <figcaption><a href="https://arxiv.org/pdf/1707.06347.pdf">近端策略优化算法</a></figcaption>
+</figure>
+
+然而，如果没有约束，如果当前策略下采取某动作的概率远高于旧策略，**这将导致显著的策略梯度步**，进而造成**过度的策略更新**。
+
+## Clipped Surrogate Objective（截断替代目标函数）中的截断部分
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/clipped.jpg" alt="PPO"/>
+
+因此，我们需要通过惩罚那些导致比率远离 1 的变化来约束该目标函数（在论文中，比率的变化范围被限制在 0.8 到 1.2 之间）。
+
+**通过对比率进行截断，我们确保了策略更新不会过大，因为当前策略不能与旧策略相差太远。**
+
+为此，我们有两种解决方案：
+
+- *TRPO（信任区域策略优化）* 在目标函数之外使用 KL 散度约束来限制策略更新。但这种方法**实现复杂且计算耗时**。
+- *PPO* 则直接在目标函数中使用其**Clipped Surrogate Objective（截断替代目标函数）**对概率比率进行截断。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit9/clipped.jpg" alt="PPO"/>
+
+这个截断部分是一个版本，其中 \\( r_t(\theta) \\) 被截断在 \\( [1 - \epsilon, 1 + \epsilon] \\) 之间。
+
+在使用Clipped Surrogate Objective（截断替代目标函数）时，我们有两个概率比率：一个未截断，另一个被截断在 \\( [1 - \epsilon, 1 + \epsilon] \\) 范围内，其中 epsilon 是一个超参数，用于帮助我们定义这个截断范围（在论文中 \\( \epsilon = 0.2 \\)）。
+
+然后，我们取截断目标与未截断目标的最小值，**因此最终目标构成了未截断目标的下界（悲观界）**。
+
+取截断目标与未截断目标的最小值意味着**我们将根据比率和优势的具体情况，选择截断目标或未截断目标**。

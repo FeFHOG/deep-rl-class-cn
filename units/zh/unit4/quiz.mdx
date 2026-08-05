@@ -1,0 +1,82 @@
+# 测验
+
+最好的学习方式，也是[避免“能力错觉”](https://www.coursera.org/lecture/learning-how-to-learn/illusions-of-competence-BuFzf)的方法，就是**测试自己**。这样能帮助你发现**哪些知识还需要巩固**。
+
+
+### Q1：与 Value-based methods 相比，Policy Gradient 有哪些优势？（多选）
+
+<Question
+	choices={[
+		{
+			text: "Policy Gradient methods 能够学习 stochastic Policy",
+			explain: "",
+      			correct: true,
+		},
+		{
+			text: "Policy Gradient methods 在高维 action space 和连续 action space 中更有效",
+			explain: "",
+      			correct: true,
+		},
+    {
+			text: "Policy Gradient 大多数时候会收敛到 global maximum。",
+			explain: "不对，Policy Gradient 经常收敛到 local maximum，而不是 global optimum。",
+		},
+	]}
+/>
+
+### Q2：什么是 Policy Gradient Theorem？
+
+<details>
+<summary>答案</summary>
+
+*Policy Gradient Theorem* 是一个公式，它能帮助我们把 objective function 重写为可微函数，并且不需要对 state distribution 求导。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit6/policy_gradient_theorem.png" alt="Policy Gradient"/>
+
+</details>
+
+
+### Q3：Policy-based methods 与 Policy Gradient methods 有什么区别？（多选）
+
+<Question
+	choices={[
+    {
+      text: "Policy-based methods 是 Policy Gradient methods 的子集。",
+      explain: "",
+    },
+    {
+      text: "Policy Gradient methods 是 Policy-based methods 的子集。",
+      explain: "",
+      correct: true,
+    },
+    {
+      text: "在 Policy-based methods 中，可以使用 hill climbing、simulated annealing 或 evolution strategies 等技术，通过最大化 objective function 的局部近似来**间接**优化参数 θ。",
+      explain: "",
+      correct: true,
+    },
+    {
+	text: "在 Policy Gradient methods 中，我们对 objective function 的表现执行 gradient ascent，**直接**优化参数 θ。",
+	explain: "",
+	correct: true,
+	},
+	]}
+/>
+
+
+### Q4：为什么使用 gradient ascent 而不是 gradient descent 来优化 J(θ)？
+
+<Question
+	choices={[
+    {
+      text: "我们希望最小化 J(θ)，而 gradient ascent 给出 J(θ) 增长最快的方向",
+      explain: "",
+    },
+		{
+			text: "我们希望最大化 J(θ)，而 gradient ascent 给出 J(θ) 增长最快的方向",
+			explain: "",
+      correct: true
+		},
+	]}
+/>
+
+恭喜你完成测验 🥳！如果有些知识点没有答对，请花些时间重读本章，巩固（😏）所学内容。

@@ -1,0 +1,69 @@
+# 优势 Actor-Critic (A2C) [[advantage-actor-critic]]
+
+## 利用 Actor-Critic 方法降低方差
+
+解决 Reinforce 算法方差过大、从而更快速且更好地训练智能体的方案，是结合基于策略（Policy-Based）和基于价值（Value-Based）的方法：即 **Actor-Critic 方法**。
+
+为了理解 Actor-Critic，想象你正在玩一款电子游戏。你可以和一个朋友一起玩，他会为你提供反馈。你是 **Actor**，你的朋友是 **Critic**。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit8/ac.jpg" alt="Actor-Critic 示意图"/>
+
+起初你并不懂如何玩游戏，**所以你随机尝试一些动作**。Critic 观察你的动作并**提供反馈**。
+
+基于这些反馈进行学习，**你会更新你的策略，从而更擅长玩这个游戏。**
+
+另一方面，你的朋友（Critic）也会更新其提供反馈的方式，以便下次做得更好。
+
+这就是 Actor-Critic 背后的理念。我们学习两个函数逼近器：
+
+- *一个策略* **控制智能体的行为**：\\( \pi_{\theta}(s) \\)
+- *一个价值函数* 用于辅助策略更新，通过衡量所采取动作的好坏程度：\\( \hat{q}_{w}(s,a) \\)
+
+## Actor-Critic 流程
+既然我们已经了解了 Actor-Critic 的全貌，让我们深入探讨一下在训练过程中 Actor 和 Critic 是如何协同改进的。
+
+正如我们所见，在 Actor-Critic 方法中，存在两个函数逼近器（两个神经网络）：
+- *Actor*，一个由 theta 参数化的**策略函数**：\\( \pi_{\theta}(s) \\)
+- *Critic*，一个由 w 参数化的**价值函数**：\\( \hat{q}_{w}(s,a) \\)
+
+让我们看看训练过程，以理解 Actor 和 Critic 是如何被优化的：
+- 在每个时间步 t，我们从环境中获取当前状态 \\( S_t\\)，并**将其作为输入传递给 Actor 和 Critic**。
+
+- 我们的策略接收状态并**输出一个动作** \\( A_t \\)。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit8/step1.jpg" alt="Actor-Critic 步骤 1"/>
+
+- Critic 也将该动作作为输入，并利用 \\( S_t\\) 和 \\( A_t \\)，**计算在该状态下采取该动作的价值：即 Q 值**。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit8/step2.jpg" alt="Actor-Critic 步骤 2"/>
+
+- 在环境中执行的动作 \\( A_t\\) 会输出一个新状态 \\( S_{t+1}\\) 和一个奖励 \\( R_{t+1} \\)。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit8/step3.jpg" alt="Actor-Critic 步骤 3"/>
+
+- Actor 利用 Q 值更新其策略参数。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit8/step4.jpg" alt="Actor-Critic 步骤 4"/>
+
+- 凭借更新后的参数，Actor 针对新状态 \\( S_{t+1} \\) 产生下一个要采取的动作 \\( A_{t+1} \\)。
+
+- 随后，Critic 更新其价值参数。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit8/step5.jpg" alt="Actor-Critic 步骤 5"/>
+
+## 在 Actor-Critic 中加入优势函数 (A2C)
+我们可以通过**使用优势函数（Advantage function）替代动作价值函数**来进一步稳定学习。
+
+其理念是，优势函数计算了相对于同一状态下其他可能动作，某个动作的相对优势：**即在某个状态下采取该动作，相较于该状态的平均价值而言有多好**。它是从状态 - 动作对的值中减去该状态的平均值：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit8/advantage1.jpg" alt="Advantage Function 示意图"/>
+
+换句话说，该函数计算了**如果在该状态下采取该动作，相较于在该状态下获得的平均奖励，我们额外获得的奖励**。
+
+超出该状态期望值的这部分额外奖励是：
+- 如果 A(s,a) > 0：我们的梯度**被推向该方向**。
+- 如果 A(s,a) < 0（该 action 的表现低于该 state 的平均 value），**gradient 会被推向相反方向**。
+
+实现这个 advantage function 的问题在于，它需要两个 value function——\\( Q(s,a)\\) 和 \\( V(s)\\)。幸运的是，**我们可以使用 TD error（TD 误差）作为 advantage function 的良好估计量。**
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit8/advantage2.jpg" alt="Advantage Function 示意图"/>

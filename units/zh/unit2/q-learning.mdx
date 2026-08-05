@@ -1,0 +1,155 @@
+# 介绍 Q-Learning [[q-learning]]
+## 什么是 Q-Learning？[[what-is-q-learning]]
+
+Q-Learning 是一种**离线策略的价值基方法（off-policy value-based method）**，它使用**时序差分（TD）方法**来训练其**动作价值函数（action-value function）**：
+
+- *离线策略（Off-policy）*：我们将在本单元的末尾讨论这一点。
+- *价值基方法（Value-based method）*：通过训练一个价值函数或动作价值函数来间接找到最优策略，该函数能告诉我们**每个状态或每个状态 - 动作对的（value）**。
+- *TD 方法*：**在每一步更新其动作价值函数，而不是在回合结束时更新。**
+
+**Q-Learning 是我们用来训练 Q 函数的算法**，这是一个**动作价值函数**，用于确定在特定状态下采取特定动作的价值。
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/Q-function.jpg" alt="Q-function"/>
+  <figcaption>给定一个状态和一个动作，我们的 Q 函数输出一个状态 - 动作价值（也称为 Q 值）</figcaption>
+</figure>
+
+**Q 代表该状态下该动作的“质量”（Quality）**，即其价值。
+
+让我们回顾一下价值（value）和奖励（reward）之间的区别：
+
+- **状态的价值**或**状态 - 对的价值**是：如果智能体从该状态（或状态 - 动作对）开始，并按照其策略行动，其获得的预期累积奖励。
+- **奖励**是智能体在某个状态下执行动作后从环境获得的**反馈**。
+
+内部地，我们的 Q 函数由**Q 表（Q-table）**编码，这是一个表格，其中每个单元格对应一个状态 - 动作对的值。把 Q 表想象成**我们 Q 函数的记忆或速查表**。
+
+让我们通过一个迷宫的例子来演示。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/Maze-1.jpg" alt="迷宫示例"/>
+
+Q 表已被初始化。这就是为什么所有值都等于 0。该表格**包含每个状态和动作对应的状态 - 动作值**。
+对于这个简单的例子，状态仅由老鼠的位置定义。因此，我们的 Q 表有 2*3 行，每一行对应老鼠的一个可能位置。在更复杂的场景中，状态可能包含比演员位置更多的信息。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/Maze-2.jpg" alt="迷宫示例"/>
+
+在这里我们可以看到，**初始状态向上移动的状态 - 动作值为 0**：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/Maze-3.jpg" alt="迷宫示例"/>
+
+所以：Q 函数使用一个**包含每个状态 - 动作对值的 Q 表**。给定一个状态和一个动作，**我们的 Q 函数将在其 Q 表中搜索以输出该值**。
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/Q-function-2.jpg" alt="Q-function"/>
+</figure>
+
+如果我们总结一下，*Q-Learning* **是那个执行以下操作的 RL 算法**：
+
+- 训练一个*Q 函数*（一个**动作价值函数**），其内部是一个**包含所有状态 - 动作对值的 Q 表**。
+- 给定一个状态和一个动作，我们的 Q 函数**将在其 Q 表中搜索对应的值**。
+- 当训练完成后，**我们拥有了一个最优的 Q 函数，这意味着我们拥有了一个最优的 Q 表**。
+- 如果我们**拥有了一个最优的 Q 函数**，我们就**拥有了一个最优策略**，因为**我们知道在每个状态下应采取的最佳动作**。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/link-value-policy.jpg" alt="value 与 policy 的联系"/>
+
+在开始时，**我们的 Q 表是无用的，因为它为每个状态 - 动作对提供任意值**（大多数时候，我们将 Q 表初始化为 0）。随着智能体**探索环境**且我们**更新 Q 表**，它将为我们提供对最优策略越来越好的近似。
+
+<figure class="image table text-center m-0 w-full">
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/Q-learning-1.jpg" alt="Q-learning"/>
+  <figcaption>在这里我们可以看到，随着训练的进行，我们的 Q 表变得更好了，因为借助它，我们可以知道每个状态 - 动作对的值。</figcaption>
+</figure>
+
+现在我们已经理解了什么是 Q-Learning、Q 函数和 Q 表，**让我们深入探讨 Q-Learning 算法**。
+
+## Q-Learning 算法 [[q-learning-algo]]
+
+这是 Q-Learning 的伪代码；让我们研究每一部分，**在实现之前通过一个简单的例子看看它是如何工作的**。不要被它吓倒，它看起来比实际更简单！我们将逐一过一遍每一步。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/Q-learning-2.jpg" alt="Q-learning"/>
+
+### 步骤 1：初始化 Q 表 [[step1]]
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/Q-learning-3.jpg" alt="Q-learning"/>
+
+
+我们需要为每个状态 - 动作对初始化 Q 表。**大多数时候，我们将其初始化为 0。**
+
+### 步骤 2：使用 epsilon-greedy 策略选择动作 [[step2]]
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/Q-learning-4.jpg" alt="Q-learning"/>
+
+
+epsilon-greedy 策略是一种处理探索/利用权衡的策略。
+
+其思想是，初始值设为 ɛ = 1.0：
+
+- *以概率 1 — ɛ*：我们进行**利用（exploitation）**（即我们的智能体选择状态 - 动作对值最高的动作）。
+- 以概率 ɛ：我们进行**探索（exploration）**（尝试随机动作）。
+
+在训练开始时，**由于 ɛ 非常高，进行探索的概率将非常大，因此大多数时候我们将进行探索**。但随着训练的进行，随之我们的**Q 表在估计方面变得越来越好，我们将逐步降低 epsilon 值**，因为我们需要的探索越来越少，而利用越来越多。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/Q-learning-5.jpg" alt="Q-learning"/>
+
+
+### 步骤 3：执行动作 At，获得奖励 Rt+1 和下一个状态 St+1 [[step3]]
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/Q-learning-6.jpg" alt="Q-learning"/>
+
+### 步骤 4：更新 Q(St, At) [[step4]]
+
+请记住，在 TD 学习中，我们在交互的**一步之后**更新我们的策略或价值函数（取决于我们选择的 RL 方法）。
+
+为了生成我们的 TD 目标，**我们使用了即时奖励 \\(R_{t+1}\\) 加上下一个状态的折扣价值**，这是通过找到在当前状态下最大化 Q 函数的动作来计算的。（我们称之为引导学习 bootstrap）。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/Q-learning-7.jpg" alt="Q-learning"/>
+
+因此，我们的 \\(Q(S_t, A_t)\\) **更新公式如下所示**：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/Q-learning-8.jpg" alt="Q-learning"/>
+
+
+这意味着要更新我们的 \\(Q(S_t, A_t)\\)：
+
+- 我们需要 \\(S_t, A_t, R_{t+1}, S_{t+1}\\)。
+- 为了更新给定状态 - 动作对的 Q 值，我们使用 TD 目标。我们如何构建 TD 目标？
+1. 我们获得奖励 \\(R_{t+1}\\)，这是在执行动作 \\(A_t\\) 之后得到的。
+2. 为了获取下一个状态的**最佳状态 - 动作对价值**，我们使用贪婪策略来选择下一个最佳动作。请注意，这不是 ε-贪婪策略，它将始终选择具有最高状态 - 动作价值的动作。
+
+然后，当这个 Q 值的更新完成后，我们进入一个新的状态，并**再次使用 ε-贪婪策略**来选择我们的动作。
+
+**这就是为什么我们说 Q 学习是一种离策略（off-policy）算法。**
+
+## 离策略 vs 在策略 [[off-vs-on]]
+
+区别很微妙：
+
+- *离策略（Off-policy）*：使用**不同的策略进行行动（推理）和更新（训练）**。
+
+例如，在 Q 学习中，ε-贪婪策略（行动策略）与用于选择最佳下一状态动作值以更新我们的 Q 值的贪婪策略（更新策略）**不同**。
+
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/off-on-1.jpg" alt="On-policy 与 Off-policy 示意图"/>
+  <figcaption>行动策略</figcaption>
+</figure>
+
+这与我们在训练部分使用的策略不同：
+
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/off-on-2.jpg" alt="On-policy 与 Off-policy 示意图"/>
+  <figcaption>更新策略</figcaption>
+</figure>
+
+- *在策略（On-policy）*：使用**相同的策略进行行动和更新**。
+
+例如，在 Sarsa 中，另一种基于价值的算法，**ε-贪婪策略选择下一个状态 - 动作对，而不是贪婪策略**。
+
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/off-on-3.jpg" alt="On-policy 与 Off-policy 示意图"/>
+    <figcaption>Sarsa</figcaption>
+</figure>
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/off-on-4.jpg" alt="On-policy 与 Off-policy 示意图"/>
+</figure>

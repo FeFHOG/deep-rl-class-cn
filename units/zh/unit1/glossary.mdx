@@ -1,0 +1,69 @@
+# 术语表 [[glossary]]
+
+这是一个由社区创建的术语表。欢迎贡献！
+
+### Agent（智能体）
+
+智能体通过**试错**来学习**决策**，并从周围环境中获得**奖励**和**惩罚**。
+
+### Environment（环境）
+
+环境是一个模拟的世界，智能体可以通过与它**交互**来学习。
+
+### Markov Property（马尔可夫性质）
+
+这意味着智能体采取的动作**仅取决于当前状态**，而与过去的状态和行动**无关**。
+
+### Observations/State（观测/状态）
+
+- **State（状态）**：对世界状态的完整描述。
+- **Observation（观测）**：对环境/世界状态的部分描述。
+
+### Actions（动作）
+
+- **Discrete Actions（离散动作）**：有限数量的动作，例如左、右、上和下。
+- **Continuous Actions（连续动作）**：动作有无限的可能性；例如，在自动驾驶汽车的情况下，驾驶场景具有无限的动作发生可能性。
+
+### Rewards and Discounting（奖励与折扣）
+
+- **Rewards（奖励）**：RL 中的基本要素。告诉智能体采取的动作是好是坏。
+- RL 算法专注于最大化**累积奖励**。
+- **Reward Hypothesis（奖励假设）**：RL 问题可以表述为最大化（累积）回报。
+- 进行**Discounting（折扣）**是因为起始时获得的奖励更有可能发生，因为它们比长期奖励更可预测。
+
+### Tasks（任务）
+
+- **Episodic（ episodic/回合制）**：有起点和终点。
+- **Continuous（连续）**：有起点但没有终点。
+
+### Exploration v/s Exploitation Trade-Off（探索与利用的权衡）
+
+- **Exploration（探索）**：通过尝试随机动作并接收来自环境的反馈/回报/奖励来探索环境。
+- **Exploitation（利用）**：利用我们对环境的了解以获得最大奖励。
+- **Exploration-Exploitation Trade-Off（探索 - 利用权衡）**：平衡我们想要**探索**环境的程度和我们想要**利用**我们对环境了解的多少。
+
+### Policy（策略）
+
+- **Policy（策略）**：被称为智能体的“大脑”。它告诉我们给定状态时应采取什么动作。
+- **Optimal Policy（最优策略）**：当智能体按照该策略行动时，能够**最大化**的**期望回报**。它是通过*训练*学到的。
+
+### Policy-based Methods（基于策略的方法）：
+
+- 解决 RL 问题的一种方法。
+- 在此方法中，直接学习策略。
+- 将每个状态映射到该状态下最佳的相应动作。或者映射到该状态下所有可能动作的概率分布。
+
+### Value-based Methods（基于价值的方法）：
+
+- 解决 RL 问题的另一种方法。
+- 在这里，我们不是训练策略，而是训练一个**value function（价值函数）**，它将每个状态映射到处于该状态的期望值。
+
+欢迎贡献 🤗
+
+如果您想改进课程，可以 [提交一个 Pull Request.](https://github.com/huggingface/deep-rl-class/pulls)
+
+本术语表的完成得益于：
+
+- [@lucifermorningstar1305](https://github.com/lucifermorningstar1305)
+- [@daspartho](https://github.com/daspartho)
+- [@misza222](https://github.com/misza222)

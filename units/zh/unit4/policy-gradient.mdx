@@ -1,0 +1,122 @@
+# 深入探讨策略梯度方法
+
+## 把握全局
+
+我们刚刚了解到，策略梯度方法旨在寻找参数 \\( \theta \\) 以**最大化期望回报**。
+
+其核心思想是，我们拥有一个*参数化的随机策略*。在我们的案例中，神经网络输出动作的概率分布。采取每个动作的概率也被称为*动作偏好*。
+
+以 CartPole-v1 为例：
+- 输入是一个状态。
+- 输出是该状态下动作的概率分布。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit6/policy_based.png" alt="Policy based" />
+
+我们的策略梯度目标是**通过调整策略来控制动作的概率分布**，使得**能够最大化回报的好动作在未来被采样的频率更高**。
+每次智能体与环境交互时，我们都会微调参数，使得好动作在未来更有可能被采样。
+
+但是，**我们如何利用期望回报来优化权重呢**？
+
+其思路是**让智能体在一个回合（episode）中进行交互**。如果我们赢得了这个回合，我们就认为所采取的每个动作都是好的，并且必须增加它们在未来被采样的概率，因为它们导致了胜利。
+
+因此，对于每个状态 - 动作对，我们希望增加 \\(P(a|s)\\)：在该状态下采取该动作的概率。如果输了，则降低该概率。
+
+策略梯度算法（简化版）如下所示：
+<figure class="image table text-center m-0 w-full">
+  <img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit6/pg_bigpicture.jpg" alt="Policy Gradient Big Picture"/>
+</figure>
+
+现在我们已经掌握了全局概貌，让我们深入探讨策略梯度方法。
+
+## 深入探讨策略梯度方法
+
+我们拥有一个随机策略 \\(\pi\\)，它包含一个参数 \\(\theta\\)。给定一个状态，该 \\(\pi\\) **输出动作的概率分布**。
+
+<figure class="image table text-center m-0 w-full">
+  <img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit6/stochastic_policy.png" alt="Policy"/>
+</figure>
+
+其中 \\(\pi_\theta(a_t|s_t)\\) 是在给定策略的情况下，智能体选择动作 \\(a_t\\)（来自状态 \\(s_t\\)）的概率。
+
+**但我们如何知道我们的策略是否良好呢**？我们需要一种方法来衡量它。为此，我们定义一个称为 \\(J(\theta)\\) 的分数/目标函数。
+
+### 目标函数
+
+*目标函数*给出了智能体在轨迹（不考虑奖励的状态 - 动作序列，与回合相对）下的**性能**，并输出*期望累积奖励*。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit6/objective.jpg" alt="Return"/>
+
+让我们对这个公式提供更多细节：
+- *期望回报*（也称为期望累积奖励）是加权平均值（权重由 \\(P(\tau;\theta)\\) 给出），涵盖了回报 \\(R(\tau)\\) 可能取的所有值。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit6/expected_reward.png" alt="Return"/>
+
+
+- \\(R(\tau)\\)：任意轨迹的回报。要利用此量计算期望回报，我们需要将其乘以每个可能轨迹的概率。
+
+- \\(P(\tau;\theta)\\)：每个可能轨迹 \\(\tau\\) 的概率（该概率取决于 \\(\theta\\)，因为它定义了用于选择轨迹动作的策略，而这对访问的状态有影响）。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit6/probability.png" alt="Probability"/>
+
+- \\(J(\theta)\\)：期望回报，我们通过求和所有轨迹来计算，即给定 \\(\theta \\) 采取该轨迹的概率乘以该轨迹的回报。
+
+因此，我们的目标是通过寻找 \\(\theta \\) 来最大化期望累积奖励，该参数将输出最佳的动作概率分布：
+
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit6/max_objective.png" alt="Max objective"/>
+
+
+## 梯度上升与策略梯度定理
+
+策略梯度是一个优化问题：我们要寻找 \\(\theta\\) 的值以最大化我们的目标函数 \\(J(\theta)\\)，因此我们需要使用**梯度上升**。它是*梯度下降*的逆运算，因为它给出了 \\(J(\theta)\\) 最陡峭增加的方向。
+
+(如果你需要复习梯度下降与梯度上升之间的区别 [查看此](https://www.baeldung.com/cs/gradient-descent-vs-ascent) 和 [此](https://stats.stackexchange.com/questions/258721/gradient-ascent-vs-gradient-descent-in-logistic-regression))。
+
+我们的梯度上升更新步骤为：
+
+\\( \theta \leftarrow \theta + \alpha *  \nabla_\theta J(\theta) \\)
+
+我们可以重复应用此更新，期望 \\(\theta \\) 收敛到最大化 \\(J(\theta)\\) 的值。
+
+然而，计算 \\(J(\theta)\\) 的导数存在两个问题：
+1. 我们无法计算目标函数的真实梯度，因为这需要计算每条可能轨迹的概率，计算成本极高。
+因此，我们希望**基于样本估计来计算梯度估计（收集一些轨迹）**。
+
+2. 我们还有另一个问题，将在下一个可选部分中解释。为了对该目标函数求导，我们需要对状态分布求导，即马尔可夫决策过程（Markov Decision Process）的动态。这是与环境绑定的。它给出了在给定当前状态和智能体采取的动作的情况下，环境转移到下一状态的概率。问题是，我们可能无法对其进行求导，因为我们可能不了解它。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit6/probability.png" alt="Probability"/>
+
+幸运的是，我们将使用一种称为策略梯度定理（Policy Gradient Theorem）的解决方案，它有助于我们将目标函数重新表述为一个不涉及状态分布求导的可微函数。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit6/policy_gradient_theorem.png" alt="Policy Gradient"/>
+
+如果你想了解我们如何推导用于近似梯度的该公式，请查看下一个（可选）部分。
+
+## 强化算法（蒙特卡洛强化）
+
+强化算法（Reinforce algorithm），也称为蒙特卡洛策略梯度（Monte-Carlo policy-gradient），是一种策略梯度算法，它**使用整个回合的估计回报来更新策略参数** \\(\theta\\)：
+
+在循环中：
+- 使用策略 \\(\pi_\theta\\) 收集一个回合 \\(\tau\\)
+- 使用该回合估计梯度 \\(\hat{g} = \nabla_\theta J(\theta)\\)
+
+ <figure class="image table text-center m-0 w-full">
+  <img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit6/policy_gradient_one.png" alt="Policy Gradient"/>
+</figure>
+
+- 更新策略的权重：\\(\theta \leftarrow \theta + \alpha \hat{g}\\)
+
+我们可以这样解释此更新：
+
+- \\(\nabla_\theta log \pi_\theta(a_t|s_t)\\) 是选择动作 \\(a_t\\)（来自状态 \\(s_t\\)）的（对数）概率的**最陡上升方向**。
+这告诉了我们：如果想增加或减少选择动作 \\(a_t\\)（在状态 \\(s_t\\) 下）的对数概率，**应该如何改变策略的权重**。
+
+- \\(R(\tau)\\)：是评分函数：
+  - 如果回报很高，它将**提升**（状态，动作）组合的概率。
+  - 否则，如果回报很低，它将**降低**（状态，动作）组合的概率。
+
+
+我们也可以**收集多个回合（轨迹）**来估计梯度：
+<figure class="image table text-center m-0 w-full">
+ <img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit6/policy_gradient_multiple.png" alt="Policy Gradient"/>
+</figure>

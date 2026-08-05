@@ -1,0 +1,24 @@
+# 简介 [[introduction]]
+
+  <img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit6/thumbnail.png" alt="缩略图"/>
+
+上一单元学习了 Deep Q-Learning。在这个 Value-based（基于价值）的 Deep Reinforcement Learning 算法中，我们**使用 deep neural network（深度神经网络）近似某个 state 下每个可能 action 的 Q-value**。
+
+从课程开始到现在，我们一直只学习 Value-based methods，**这类方法把估计 value function（价值函数）作为寻找 optimal Policy（最优策略）的中间步骤**。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/link-value-policy.jpg" alt="Value 与 Policy 的联系" />
+
+在 Value-based methods 中，Policy **\(π\) 依赖 action-value estimate（动作价值估计）而存在，因为 Policy 只是一个函数**（例如 greedy-policy），用于在给定 state 时选择 value 最高的 action。
+
+在 Policy-based methods（基于策略的方法）中，我们希望直接优化 Policy，**无需学习 value function 这个中间步骤**。
+
+因此，今天**我们将学习 Policy-based methods，并研究其中一个称为 Policy Gradient 的子类**。随后使用 PyTorch 从零实现第一个 Policy Gradient 算法：Monte Carlo **REINFORCE**。
+接下来，我们会在 CartPole-v1 和 PixelCopter 环境中测试它的稳健性。
+
+之后，你就可以继续迭代和改进这套实现，使其适用于更高级的环境。
+
+<figure class="image table text-center m-0 w-full">
+  <img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit6/envs.gif" alt="环境"/>
+</figure>
+
+开始吧！

@@ -1,0 +1,68 @@
+# Unity ML-Agents 如何工作？ [[how-mlagents-works]]
+
+训练 agent 之前，我们需要了解 **ML-Agents 是什么，以及它如何工作**。
+
+## 什么是 Unity ML-Agents？ [[what-is-mlagents]]
+
+[Unity ML-Agents](https://github.com/Unity-Technologies/ml-agents) 是面向 Unity 游戏引擎的工具包，让我们能够**使用 Unity 创建环境，或使用预制环境训练 agent**。
+
+它由 Unity 的开发商 [Unity Technologies](https://unity.com/) 打造。Unity 是最著名的 Game Engine（游戏引擎）之一，《Firewatch》《Cuphead》和《Cities: Skylines》的创作者都使用过它。
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit5/firewatch.jpeg" alt="Firewatch"/>
+<figcaption>《Firewatch》使用 Unity 制作</figcaption>
+</figure>
+
+## 六个组成部分 [[six-components]]
+
+Unity ML-Agents 包含六个核心组件：
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit5/mlagents-1.png" alt="MLAgents"/>
+<figcaption>来源：<a href="https://unity-technologies.github.io/ml-agents/">Unity ML-Agents 文档</a> </figcaption>
+</figure>
+
+- 第一个是 *Learning Environment（学习环境）*，其中包含 **Unity scene（即环境）以及环境元素**（游戏角色）。
+- 第二个是 *Python Low-level API*，其中包含**用于与环境交互和操控环境的底层 Python 接口**。我们使用这个 API 启动训练。
+- 接着是 *External Communicator（外部通信器）*，它会**连接以 C# 构建的 Learning Environment 与 Python Low-level API**。
+- *Python trainers*：使用 PyTorch 实现的 **Reinforcement Learning 算法（PPO、SAC……）**。
+- *Gym wrapper*：把 RL 环境封装成 Gym wrapper。
+- *PettingZoo wrapper*：PettingZoo 是 Gym wrapper 的 multi-agent 版本。
+
+## Learning Component 内部 [[inside-learning-component]]
+
+Learning Component（学习组件）内部有**两个重要元素**：
+
+- 第一个是 *agent component*，也就是 scene 中的行动者。我们将**通过优化 agent 的 Policy 来训练它**（Policy 会告诉我们在每个 state 下采取什么 action）。这个 Policy 称为 *Brain*。
+- 另一个是 *Academy*。该组件会**协调 agent 及其决策过程**。你可以把 Academy 想象成一位负责处理 Python API 请求的老师。
+
+为了更好地理解它的作用，让我们回顾一下 RL process。它可以建模为如下循环：
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/RL_process.jpg" alt="The RL process" width="100%">
+<figcaption>RL process：由 state、action、reward 和 next state 构成的循环</figcaption>
+<figcaption>来源：<a href="http://incompleteideas.net/book/RLbook2020.pdf">Richard Sutton 与 Andrew G. Barto，《Reinforcement Learning: An Introduction》</a></figcaption>
+</figure>
+
+现在，设想一个正在学习平台游戏的 agent。RL process 如下：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/RL_process_game.jpg" alt="The RL process" width="100%">
+
+- Agent 从 **Environment（环境）**接收 **state \\(S_0\\)**——也就是游戏（Environment）的第一帧画面。
+- Agent 根据 **state \\(S_0\\)** 采取 **action \\(A_0\\)**——我们的 agent 向右移动。
+- Environment 转移到一个**新的 state \\(S_1\\)**——也就是新的画面帧。
+- Environment 向 Agent 给出 **reward \\(R_1\\)**——我们没有死亡，因而获得*正向 reward +1*。
+
+这个 RL 循环会输出由 **state、action、reward 和 next state** 组成的序列。agent 的目标是**最大化 expected cumulative reward（期望累积奖励）**。
+
+Academy 会**向 Agent 发出指令，并确保各个 agent 保持同步**：
+
+- 收集 Observations
+- 使用 Policy 选择 action
+- 执行 Action
+- 达到 max step 或任务结束时进行 reset。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit5/academy.png" alt="ML-Agents Academy" width="100%">
+
+
+现在我们已经理解 ML-Agents 的工作方式，**可以开始训练 agent 了。**

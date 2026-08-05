@@ -1,0 +1,67 @@
+# Huggy 的工作原理 [[how-huggy-works]]
+
+Huggy 是 Hugging Face 制作的一个 Deep Reinforcement Learning（深度强化学习）environment（环境），它以 [Unity MLAgents 团队的 Puppo the Corgi 项目](https://blog.unity.com/technology/puppo-the-corgi-cuteness-overload-with-the-unity-ml-agents-toolkit)为基础。
+这个 environment 使用 [Unity 游戏引擎](https://unity.com/)和 [MLAgents](https://github.com/Unity-Technologies/ml-agents)创建。ML-Agents 是 Unity 游戏引擎的一套工具包，使我们能够**使用 Unity 创建 environment，或使用预制 environment 训练 agent（智能体）**。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/notebooks/unit-bonus1/huggy.jpg" alt="Huggy" width="100%">
+
+在这个 environment 中，我们的目标是训练 Huggy**捡回扔出去的树枝。也就是说，它需要正确地朝树枝移动**。
+
+## State Space（状态空间）：Huggy 感知到什么 [[state-space]]
+Huggy 并不能“看见”environment。我们会改为向它提供以下 environment 信息：
+
+- target（目标，即树枝）的位置
+- 它自身与 target 之间的相对位置
+- 它双腿的朝向
+
+获得这些信息后，Huggy 就能**使用 policy（策略）判断下一步应采取什么 action（动作）来完成目标**。
+
+## Action Space（动作空间）：Huggy 能执行哪些动作 [[action-space]]
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/notebooks/unit-bonus1/huggy-action.jpg" alt="Huggy 的 action" width="100%">
+
+**joint motor（关节电机）驱动 Huggy 的双腿**。也就是说，为了到达 target，Huggy 需要**学会正确旋转每条腿的 joint motor，从而让自己移动**。
+
+## Reward Function（奖励函数） [[reward-function]]
+
+reward function 的设计目标是让 **Huggy 完成任务**：捡回树枝。
+
+请记住，Reinforcement Learning 的基础之一是 *reward hypothesis（奖励假设）*：目标可以描述为**最大化 expected cumulative reward（期望累积奖励）**。
+
+在这里，我们的目标是让 Huggy**朝树枝移动，同时不要旋转过多**。因此，reward function 必须体现这个目标。
+
+我们的 reward function 如下：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/notebooks/unit-bonus1/reward.jpg" alt="Huggy 的 reward function" width="100%">
+
+- *Orientation bonus（朝向奖励）*：当它**接近 target 时给予 reward**。
+- *Time penalty（时间惩罚）*：每执行一个 action 就给予固定的时间惩罚，**促使它尽快到达树枝处**。
+- *Rotation penalty（旋转惩罚）*：如果 Huggy**旋转过多或转向过快**，就给予惩罚。
+- *Getting to the target reward（到达目标奖励）*：Huggy**到达 target** 时给予 reward。
+
+如果你想了解这个 reward function 的数学形式，请查看 [Puppo the Corgi 的介绍](https://blog.unity.com/technology/puppo-the-corgi-cuteness-overload-with-the-unity-ml-agents-toolkit)。
+
+## 训练 Huggy
+
+Huggy 的目标是**学会正确而迅速地跑向目标**。为此，在每个 step（步骤）中，给定 environment observation（环境观测）后，它都需要决定如何旋转每条腿的 joint motor，从而以正确的方式（避免旋转过多）朝目标移动。
+
+training loop（训练循环）如下：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/notebooks/unit-bonus1/huggy-loop.jpg" alt="Huggy 的训练循环" width="100%">
+
+
+training environment（训练环境）如下：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/notebooks/unit-bonus1/training-env.jpg" alt="Huggy 的训练环境" width="100%">
+
+
+在这个场地中，**树枝会随机生成**。当 Huggy 到达树枝所在位置时，树枝会在其他地方重新生成。
+我们为训练**创建了 environment 的多个副本**。这样可以提供更多样的 experience（经验），从而加快训练速度。
+
+
+
+现在，你已经了解了这个 environment 的全貌，可以开始训练 Huggy 捡回树枝了。
+
+我们将使用 [MLAgents](https://github.com/Unity-Technologies/ml-agents) 来完成训练。如果你从未用过它，也不用担心。本单元会使用 Google Colab 训练 Huggy，之后你就可以加载训练好的 Huggy，直接在浏览器中和它一起玩。
+
+在未来的单元中，我们会更深入地学习 MLAgents 及其工作原理。目前，我们先保持简单，直接使用已经提供的实现。
+

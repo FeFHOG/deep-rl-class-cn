@@ -1,0 +1,86 @@
+# 解决 RL 问题的两种主要方法 [[two-methods]]
+
+<Tip>
+既然我们已经了解了 RL 框架，那么我们该如何解决 RL 问题呢？
+</Tip>
+
+换句话说，我们要如何构建一个能够**选择最大化其预期累积奖励的动作**的 RL 智能体？
+
+## 策略 π：智能体的大脑 [[policy]]
+
+策略 **π** 是我们智能体的**大脑**，它是一个函数，告诉我们**在当前的状态下应该采取什么动作**。因此，它**定义了智能体在特定时刻的行为**。
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/policy_1.jpg" alt="Policy" />
+<figcaption>将策略视为智能体的大脑，即根据给定状态决定采取何种动作的函数</figcaption>
+</figure>
+
+这个策略**正是我们要学习的函数**，我们的目标是找到最优策略 π\*，即当智能体按照该策略行动时，能够**最大化预期回报**的策略。我们通过**训练**来找到这个 π\*。
+
+训练智能体以找到这个最优策略 π\* 有两种方法：
+
+- **直接地**，通过教导智能体学习**在当前状态下应该采取什么动作**：**基于策略的方法 (Policy-Based Methods)**。
+- **间接地**，教导智能体学习**哪个状态更有价值**，然后采取**导向更有价值状态**的动作：**基于价值的方法 (Value-Based Methods)**。
+
+## 基于策略的方法 [[policy-based]]
+
+在基于策略的方法中，我们**直接学习策略函数**。
+
+该函数将定义从每个状态到最佳对应动作的映射。或者，它可以定义**在该状态下所有可能动作的概率分布**。
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/policy_2.jpg" alt="Policy" />
+<figcaption>如图所示，策略（确定性）<b>直接指示每一步应采取的动作。</b></figcaption>
+</figure>
+
+我们有两种类型的策略：
+
+- *确定性 (Deterministic)*：在给定状态下，策略**总是返回相同的动作**。
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/policy_3.jpg" alt="Policy"/>
+<figcaption>action = policy(state)</figcaption>
+</figure>
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/policy_4.jpg" alt="Policy" width="100%"/>
+
+- *随机性 (Stochastic)*：输出**动作的概率分布**。
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/policy_5.jpg" alt="Policy"/>
+<figcaption>policy(actions | state) = 给定当前状态下动作集合的概率分布</figcaption>
+</figure>
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/policy-based.png" alt="Policy-based method"/>
+<figcaption>给定初始状态，我们的随机策略将输出该状态下可能动作的概率分布。</figcaption>
+</figure>
+
+如果我们要总结一下：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/pbm_1.jpg" alt="Policy-based method 回顾" width="100%" />
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/pbm_2.jpg" alt="Policy-based method 回顾" width="100%" />
+
+## 基于价值的方法 [[value-based]]
+
+在基于价值的方法中，我们不是学习策略函数，而是**学习一个价值函数**，该函数将状态映射到**处于该状态的预期价值**。
+
+一个状态的价值是：如果智能体**从该状态开始，并按照我们的策略行动**，所能获得的**预期折扣回报 (expected discounted return)**。
+
+“按照我们的策略行动”仅仅意味着我们的策略是**“前往价值最高的状态”**。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/value_1.jpg" alt="Value-based RL 示意图" width="100%" />
+
+在这里我们可以看到，我们的价值函数**为每个可能的状态定义了价值**。
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/value_2.jpg" alt="Value-based RL 示意图"/>
+<figcaption>得益于我们的价值函数，在每一步我们的策略都会选择由价值函数定义的价值最大的状态：-7，然后是 -6，然后是 -5（以此类推），从而达成目标。</figcaption>
+</figure>
+
+得益于我们的价值函数，在每一步我们的策略都会选择由价值函数定义的价值最大的状态：-7，然后是 -6，然后是 -5（以此类推），从而达成目标。
+
+如果我们要总结一下：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/vbm_1.jpg" alt="Value-based method 回顾" width="100%" />
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/vbm_2.jpg" alt="Value-based method 回顾" width="100%" />

@@ -1,0 +1,106 @@
+# 中途测验 [[mid-way-quiz]]
+
+学习和避免[能力错觉](https://www.coursera.org/lecture/learning-how-to-learn/illusions-of-competence-BuFzf)的最佳方式是**自我测试**。这将帮助你发现**需要加强知识的地方**。
+
+
+### Q1: 寻找最优策略的两种主要方法是什么？
+
+
+<Question
+	choices={[
+		{
+			text: "基于策略的方法",
+			explain: "使用基于策略的方法，我们直接训练策略，以学习在给定状态下应采取哪个动作。",
+      correct: true
+		},
+		{
+			text: "基于随机性的方法",
+			explain: ""
+		},
+    {
+			text: "基于价值的方法",
+			explain: "使用基于价值的方法，我们训练一个价值函数来学习哪个状态更有价值，并利用该价值函数来选择能导向该状态的动作。",
+      correct: true
+		},
+		{
+			text: "进化策略方法",
+      explain: ""
+		}
+	]}
+/>
+
+
+### Q2: Bellman equation（贝尔曼方程）是什么？
+
+<details>
+<summary>解答</summary>
+
+**贝尔曼方程是一个递归方程**，其工作原理如下：我们不必从每个状态的起点开始计算回报，而是可以将任何状态的价值视为：
+
+Rt+1 + gamma * V(St+1)
+
+即时奖励 + 后续状态的折扣价值
+
+</details>
+
+### Q3: 定义贝尔曼方程的每个部分
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/bellman4-quiz.jpg" alt="Bellman equation 测验"/>
+
+
+<details>
+<summary>解答</summary>
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/bellman4.jpg" alt="Bellman equation 答案"/>
+
+</details>
+
+### Q4: 蒙特卡洛（Monte Carlo）学习与时序差分（Temporal Difference）学习方法有什么区别？
+
+<Question
+	choices={[
+		{
+			text: "使用蒙特卡洛方法，我们从完整回合（episode）更新价值函数",
+			explain: "",
+      correct: true
+		},
+    {
+			text: "使用蒙特卡洛方法，我们从一步（step）更新价值函数",
+			explain: ""
+		},
+    {
+			text: "使用 TD 学习方法，我们从完整回合（episode）更新价值函数",
+			explain: ""
+		},
+    {
+			text: "使用 TD 学习方法，我们从一步（step）更新价值函数",
+			explain: "",
+      correct: true
+		},
+	]}
+/>
+
+### Q5: 定义时序差分学习公式的每个部分
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/td-ex.jpg" alt="TD Learning 练习"/>
+
+<details>
+<summary>解答</summary>
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/TD-1.jpg" alt="TD 练习答案"/>
+
+</details>
+
+
+### Q6: 定义蒙特卡洛学习公式的每个部分
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/mc-ex.jpg" alt="MC Learning 练习"/>
+
+<details>
+<summary>解答</summary>
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/monte-carlo-approach.jpg" alt="MC 练习答案"/>
+
+</details>
+
+恭喜完成本次测验 🥳，如果你遗漏了一些内容，请花时间重新阅读前面的章节以加强（😏）你的知识。

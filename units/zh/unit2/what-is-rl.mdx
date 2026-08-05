@@ -1,0 +1,26 @@
+# 什么是 RL？简短回顾 [[what-is-rl]]
+
+在 RL 中，我们构建一个能够**做出明智决策**的 agent（智能体）。例如，一个**学会玩电子游戏**的 agent；或一个通过决定**买入哪些股票以及何时卖出**来**学习最大化收益**的交易 agent。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/rl-process.jpg" alt="RL 过程"/>
+
+
+为了做出明智决策，agent 会通过反复试错与 environment（环境）交互来学习，并接收 reward（奖励，可以是正值或负值）作为**唯一的反馈。**
+
+它的目标是**最大化 expected cumulative reward（期望累积奖励）**（这是由 reward hypothesis，奖励假设决定的）。
+
+**agent 的决策过程称为 policy π（策略）：**给定一个 state（状态），policy 会输出一个 action（动作），或 action 上的 probability distribution（概率分布）。也就是说，给定对 environment 的 observation（观测），policy 会给出 agent 应采取的 action（或每个 action 各自的概率）。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/policy.jpg" alt="Policy"/>
+
+**我们的目标是找到 optimal policy π*（最优策略）**，即能够带来最佳 expected cumulative reward 的 policy。
+
+要找到 optimal policy（也就是解决 RL 问题），**主要有两类 RL 方法**：
+
+- *Policy-based methods（基于策略的方法）*：**直接训练 policy**，学习给定 state 时应采取哪个 action。
+- *Value-based methods（基于价值的方法）*：**训练 value function（价值函数）**，学习**哪个 state 更有价值**，再利用 value function**采取能到达该 state 的 action。**
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit3/two-approaches.jpg" alt="两类 RL 方法"/>
+
+本单元将**深入探讨 value-based methods。**
+

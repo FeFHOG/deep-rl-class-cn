@@ -1,0 +1,38 @@
+# Exploration/Exploitation trade-off（探索与利用的权衡） [[exp-exp-tradeoff]]
+
+最后，在了解解决 Reinforcement Learning 问题的不同方法之前，我们还必须讨论一个非常重要的主题：*exploration/exploitation trade-off*。
+
+- *Exploration（探索）*是指通过尝试随机 action 来探索 environment，以便**获得关于 environment 的更多信息。**
+- *Exploitation（利用）*是指**利用已知信息来最大化 reward。**
+
+请记住，RL agent 的目标是最大化 expected cumulative reward（期望累积奖励）。然而，**我们很容易落入一个常见陷阱**。
+
+来看一个例子：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/exp_1.jpg" alt="Exploration" width="100%">
+
+在这个游戏中，老鼠可以获得**数量无限的小奶酪**（每块 +1）。但在迷宫顶部，有一大堆巨型奶酪（+1000）。
+
+然而，如果只关注 exploitation，agent 永远无法到达那堆巨型奶酪。它只会利用**距离最近的 reward 来源**，即使这份 reward 很小（exploitation）。
+
+但如果 agent 进行一点 exploration，就可能**发现巨大的 reward**（那堆大奶酪）。
+
+这就是 exploration/exploitation trade-off。我们需要在**探索 environment**与**利用已经掌握的 environment 信息**之间取得平衡。
+
+因此，我们必须**定义一条规则来处理这种权衡**。在后续单元中，我们会学习不同的处理方式。
+
+如果你仍觉得有些困惑，可以**想想现实中的一个问题：如何选择餐厅：**
+
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/exp_2.jpg" alt="Exploration">
+<figcaption>来源：<a href="https://inst.eecs.berkeley.edu/~cs188/sp20/assets/lecture/lec15_6up.pdf"> Berkley AI Course</a>
+</figcaption>
+</figure>
+
+- *Exploitation*：每天都去那家你知道不错的餐厅，但要**承担错过另一家更好餐厅的风险。**
+- *Exploration*：尝试从未去过的餐厅，虽然可能体验不佳，**但也很可能收获一次极佳的体验。**
+
+回顾一下：
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit1/expexpltradeoff.jpg" alt="Exploration 与 Exploitation 的权衡" width="100%">
+

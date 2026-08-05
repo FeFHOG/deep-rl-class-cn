@@ -1,0 +1,41 @@
+# Deep Q-Network（DQN） [[deep-q-network]]
+下面是 Deep Q-Learning 网络的架构：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit4/deep-q-network.jpg" alt="Deep Q-Network"/>
+
+我们把**堆叠的 4 个 frame** 作为 state 输入网络，网络输出一个**由该 state 下每个可能 action 的 Q-value 组成的向量**。然后与 Q-Learning 一样，只需使用 epsilon-greedy policy（ε-greedy 策略）选择要采取的 action。
+
+Neural Network 刚初始化时，**Q-value 的估计非常糟糕**。但在训练过程中，Deep Q-Network agent 会逐渐把不同情形与合适的 action 联系起来，并**学会出色地进行游戏**。
+
+## 输入预处理与 temporal limitation（时间信息局限） [[preprocessing]]
+
+我们需要**对输入进行预处理**。这是至关重要的一步，因为我们希望**降低 state 的复杂度，从而减少训练所需的计算时间**。
+
+为此，我们**把 state space 缩小到 84x84 并转为灰度图**。之所以可行，是因为 Atari 环境中的颜色并不会增加重要信息。
+这是一项显著的改进，因为我们**把三个彩色 channel（RGB）减少到了 1 个**。
+
+在某些游戏中，如果画面的一部分不包含重要信息，我们还可以**将其裁剪掉**。
+然后，把四个 frame 堆叠在一起。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit4/preprocessing.jpg" alt="预处理"/>
+
+**为什么要把四个 frame 堆叠在一起？**
+堆叠 frame 能帮助我们**解决 temporal limitation 问题**。以 Pong 游戏为例，当你看到下面这个 frame 时：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit4/temporal-limitation.jpg" alt="时间信息局限"/>
+
+你能判断球正往哪个方向移动吗？
+不能，因为单个 frame 不足以体现运动！但如果再加入三个 frame 呢？**现在你可以看出球正向右移动**。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit4/temporal-limitation-2.jpg" alt="时间信息局限"/>
+因此，为了捕捉 temporal information（时间信息），我们会把四个 frame 堆叠起来。
+
+随后，堆叠后的 frame 会经过三个 convolutional layer（卷积层）处理。这些层让我们能够**捕捉并利用图像中的空间关系**。同时，因为 frame 是堆叠在一起的，**我们也能利用它们之间的一些时间特性**。
+
+如果你还不了解 convolutional layer，也不必担心。可以学习 [Udacity 这门免费 Deep Learning 课程的第 4 课](https://www.udacity.com/course/deep-learning-pytorch--ud188)。
+
+最后，网络包含若干 fully connected layer（全连接层），为该 state 下每个可能的 action 输出一个 Q-value。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit4/deep-q-network.jpg" alt="Deep Q-Network"/>
+
+由此可见，Deep Q-Learning 使用 Neural Network，在给定 state 时近似每个可能 action 的 Q-value。现在来学习 Deep Q-Learning 算法。

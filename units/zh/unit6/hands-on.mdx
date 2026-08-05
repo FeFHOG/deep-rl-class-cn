@@ -1,0 +1,391 @@
+# 使用 Panda-Gym 机器人仿真进行优势 Actor-Critic (A2C) [[hands-on]]
+
+
+      <CourseFloatingBanner classNames="absolute z-10 right-0 top-0"
+      notebooks={[
+        {label: "Google Colab", value: "https://colab.research.google.com/github/huggingface/deep-rl-class/blob/main/notebooks/unit6/unit6.ipynb"}
+        ]}
+        askForHelpUrl="http://hf.co/join/discord" />
+
+
+现在你已经学习了优势 Actor-Critic (A2C) 背后的理论，**你已准备好在机器人环境中使用 Stable-Baselines3 训练你的 A2C 智能体**。并且训练一个：
+- 机械臂 🦾 移动到正确的位置。
+
+我们将使用
+- [panda-gym](https://github.com/qgallouedec/panda-gym)
+
+为了验证此动手实践以通过认证流程，你需要将两个训练好的模型推送到 Hub 并获得以下结果：
+
+- `PandaReachDense-v3` 获得结果 >= -3.5。
+
+要查找你的结果，[前往排行榜](https://huggingface.co/spaces/huggingface-projects/Deep-Reinforcement-Learning-Leaderboard) 并找到你的模型，**结果 = mean_reward - 奖励的标准差**
+
+关于认证流程的更多信息，请查看此部分 👉 https://huggingface.co/deep-rl-course/en/unit0/introduction#certification-process
+
+**要开始动手实践，请点击“在 Colab 中打开”按钮** 👇 :
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/huggingface/deep-rl-class/blob/master/notebooks/unit6/unit6.ipynb)
+
+
+# 第 6 单元：使用 Panda-Gym 机器人仿真进行优势 Actor-Critic (A2C) 🤖
+
+### 🎮 环境：
+
+- [Panda-Gym](https://github.com/qgallouedec/panda-gym)
+
+### 📚 RL 库：
+
+- [Stable-Baselines3](https://stable-baselines3.readthedocs.io/)
+
+我们不断致力于改进教程，因此**如果你在笔记本中发现任何问题**，请 [在 GitHub 仓库中提交问题](https://github.com/huggingface/deep-rl-class/issues)。
+
+## 此笔记本的目标 🏆
+
+在笔记本结束时，你将能够：
+
+- 使用 **Panda-Gym** 环境库。
+- 能够**使用 A2C 训练机器人**。
+- 理解**为什么我们需要归一化输入**。
+- 能够**将训练好的智能体和代码推送到 Hub**，并附带漂亮的视频回放和评估分数 🔥。
+
+## 先决条件 🏗️
+
+在深入笔记本之前，你需要：
+
+🔲 📚 阅读 [第 6 单元](https://huggingface.co/deep-rl-course/unit6/introduction) 学习 **Actor-Critic 方法** 🤗
+
+# 让我们训练我们的第一个机器人 🤖
+
+## 设置 GPU 💪
+
+- 为了**加速智能体的训练，我们将使用 GPU**。为此，请前往 `Runtime > Change Runtime type`
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/notebooks/gpu-step1.jpg" alt="GPU 设置步骤 1">
+
+- `Hardware Accelerator > GPU`
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/notebooks/gpu-step2.jpg" alt="GPU 设置步骤 2">
+
+## 创建虚拟显示 🔽
+
+在笔记本过程中，我们需要生成回放视频。为此，在 colab 中，**我们需要有一个虚拟屏幕才能渲染环境**（从而录制帧）。
+
+以下单元格将安装库并创建并运行虚拟屏幕 🖥
+
+```python
+%%capture
+!apt install python-opengl
+!apt install ffmpeg
+!apt install xvfb
+!pip3 install pyvirtualdisplay
+```
+
+```python
+# Virtual display
+from pyvirtualdisplay import Display
+
+virtual_display = Display(visible=0, size=(1400, 900))
+virtual_display.start()
+```
+
+### 安装依赖项 🔽
+
+我们将安装多个依赖项：
+
+- `gymnasium`
+- `panda-gym`：包含机器人手臂环境。
+- `stable-baselines3`：SB3 深度强化学习库。
+- `huggingface_sb3`：Stable-baselines3 的附加代码，用于从 Hugging Face 🤗 Hub 加载和上传模型。
+- `huggingface_hub`：允许任何人操作 Hub 仓库的库。
+
+```bash
+!pip install stable-baselines3[extra]
+!pip install gymnasium
+!pip install huggingface_sb3
+!pip install huggingface_hub
+!pip install panda_gym
+```
+
+## 导入包 📦
+
+```python
+import os
+
+import gymnasium as gym
+import panda_gym
+
+from huggingface_sb3 import load_from_hub, package_to_hub
+
+from stable_baselines3 import A2C
+from stable_baselines3.common.evaluation import evaluate_policy
+from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
+from stable_baselines3.common.env_util import make_vec_env
+
+from huggingface_hub import notebook_login
+```
+
+## PandaReachDense-v3 🦾
+
+我们要训练的智能体是一个需要执行控制（移动手臂和使用末端执行器）的机械臂。
+
+在机器人学中，*end-effector*（末端执行器）是位于机械臂末端的设计用于与环境交互的设备。
+
+在 `PandaReach` 中，机器人必须将其末端执行器放置在目标位置（绿色球体）。
+
+我们将使用此环境的密集版本。这意味着我们将获得一个*密集奖励函数*，它**将在每个时间步提供奖励**（智能体越接近完成任务，奖励越高）。这与*稀疏奖励函数*相反，在稀疏奖励函数中，环境**仅在任务完成时才返回奖励**。
+
+此外，我们将使用*末端执行器位移控制*，这意味着**动作对应于末端执行器的位移**。我们不控制每个关节的独立运动（关节控制）。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit8/robotics.jpg"  alt="机器人任务"/>
+
+这样**训练将更容易**。
+
+### 创建环境
+
+#### 环境 🎮
+
+在 `PandaReachDense-v3` 中，机械臂必须将其末端执行器放置在目标位置（绿色球体）。
+
+```python
+env_id = "PandaReachDense-v3"
+
+# Create the env
+env = gym.make(env_id)
+
+# Get the state space and action space
+s_size = env.observation_space.shape
+a_size = env.action_space
+```
+
+```python
+print("_____OBSERVATION SPACE_____ \n")
+print("The State Space is: ", s_size)
+print("Sample observation", env.observation_space.sample()) # Get a random observation
+```
+
+观察空间**是一个包含 3 个不同元素的字典**：- `achieved_goal`: 目标的位置 (x,y,z)。
+- `desired_goal`: 目标位置与当前物体位置之间的距离 (x,y,z)。
+- `observation`: 末端执行器的位置 (x,y,z) 和速度 (vx, vy, vz)。
+
+由于观察是一个字典，**我们需要使用 MultiInputPolicy 策略而不是 MlpPolicy**。
+
+```python
+print("\n _____ACTION SPACE_____ \n")
+print("The Action Space is: ", a_size)
+print("Action Space Sample", env.action_space.sample()) # Take a random action
+```
+
+动作空间是一个包含 3 个值的向量：
+- 控制 x, y, z 方向的移动
+
+
+### 归一化观察值和奖励
+
+在强化学习中，[归一化输入特征](https://stable-baselines3.readthedocs.io/en/master/guide/rl_tips.html) 是一个良好的实践。
+
+为此，有一个包装器（wrapper）可以计算输入特征的运行平均值和标准差。
+
+我们使用同一个包装器对奖励进行归一化，方法是添加 `norm_reward = True`
+
+[你应该查阅文档来填充此单元格](https://stable-baselines3.readthedocs.io/en/master/guide/vec_envs.html#vecnormalize)
+
+```python
+env = make_vec_env(env_id, n_envs=4)
+
+# Adding this wrapper to normalize the observation and the reward
+env = # TODO: Add the wrapper
+```
+
+#### 解决方案
+
+```python
+env = make_vec_env(env_id, n_envs=4)
+
+env = VecNormalize(env, norm_obs=True, norm_reward=True, clip_obs=10.)
+```
+
+### 创建 A2C 模型 🤖
+
+有关使用 StableBaselines3 实现 A2C 的更多信息，请查看：https://stable-baselines3.readthedocs.io/en/master/modules/a2c.html#notes
+
+为了找到最佳参数，我检查了 [Stable-Baselines3 团队官方训练好的智能体](https://huggingface.co/sb3)。
+
+```python
+model = # Create the A2C model and try to find the best parameters
+```
+
+#### 解决方案
+
+```python
+model = A2C(policy = "MultiInputPolicy",
+            env = env,
+            verbose=1)
+```
+
+### 训练 A2C 智能体 🏃
+
+- 让我们训练智能体 1,000,000 个时间步，别忘了在 Colab 上使用 GPU。这将大约需要 ~25-40 分钟。
+
+```python
+model.learn(1_000_000)
+```
+
+```python
+# Save the model and  VecNormalize statistics when saving the agent
+model.save("a2c-PandaReachDense-v3")
+env.save("vec_normalize.pkl")
+```
+
+### 评估智能体 📈
+
+- 现在我们的智能体已经训练完成，我们需要**检查其性能**。
+- Stable-Baselines3 提供了一个方法来完成此操作：`evaluate_policy`
+
+```python
+from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
+
+# Load the saved statistics
+eval_env = DummyVecEnv([lambda: gym.make("PandaReachDense-v3")])
+eval_env = VecNormalize.load("vec_normalize.pkl", eval_env)
+
+# We need to override the render_mode
+eval_env.render_mode = "rgb_array"
+
+#  do not update them at test time
+eval_env.training = False
+# reward normalization is not needed at test time
+eval_env.norm_reward = False
+
+# Load the agent
+model = A2C.load("a2c-PandaReachDense-v3")
+
+mean_reward, std_reward = evaluate_policy(model, eval_env)
+
+print(f"Mean reward = {mean_reward:.2f} +/- {std_reward:.2f}")
+```
+### 将训练好的模型发布到 Hub 🔥
+
+既然我们看到训练后取得了良好的结果，我们可以用一行代码将训练好的模型发布到 Hub。
+
+📚 库的文档 👉 https://github.com/huggingface/huggingface_sb3/tree/main#hugging-face--x-stable-baselines3-v20
+
+通过使用 `package_to_hub`，正如我们在之前的单元中提到的，**你可以评估智能体、录制回放、生成智能体的模型卡片并将其推送到 Hub**。
+
+这样：
+- 你可以**展示我们的工作** 🔥
+- 你可以**可视化智能体的运行** 👀
+- 你可以**与社区分享可供他人使用的智能体** 💾
+- 你可以**访问排行榜 🏆 查看你的智能体与同学们相比的表现如何** 👉 https://huggingface.co/spaces/huggingface-projects/Deep-Reinforcement-Learning-Leaderboard
+
+为了能够与社区分享你的模型，还需要遵循以下三个步骤：
+
+1️⃣ （如果尚未完成）创建 HF 账户 ➡ https://huggingface.co/join
+
+2️⃣ 登录后，你需要从 Hugging Face 网站保存你的身份验证令牌（token）。
+- 创建一个新的令牌 (https://huggingface.co/settings/tokens)，**并赋予 write 权限**
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/notebooks/create-token.jpg" alt="创建 HF Token">
+
+- 复制令牌
+- 运行下面的单元格并粘贴令牌
+
+```python
+notebook_login()
+!git config --global credential.helper store
+```
+如果你不想使用 Google Colab 或 Jupyter Notebook，你需要使用以下命令代替：`huggingface-cli login`
+
+3️⃣ 现在我们已经准备好使用 `package_to_hub()` 函数将训练好的智能体推送到 🤗 Hub 🔥。
+对于此环境，**运行此单元格大约需要 10 分钟**
+
+```python
+from huggingface_sb3 import package_to_hub
+
+package_to_hub(
+    model=model,
+    model_name=f"a2c-{env_id}",
+    model_architecture="A2C",
+    env_id=env_id,
+    eval_env=eval_env,
+    repo_id=f"ThomasSimonini/a2c-{env_id}", # Change the username
+    commit_message="Initial commit",
+)
+```
+
+## 一些额外的挑战 🏆
+
+学习**最好的方式就是亲自尝试**！为什么不尝试 `PandaPickAndPlace-v3`？
+
+如果你想尝试 panda-gym 的更高级任务，你需要查看使用 **TQC 或 SAC**（一种更适合机器人任务的样本效率更高的算法）所做的事情。在真实的机器人应用中，你会使用样本效率更高的算法，原因很简单：与仿真不同，**如果你移动机械臂过多，你有损坏它的风险**。
+
+PandaPickAndPlace-v1（此模型使用环境的 v1 版本）：https://huggingface.co/sb3/tqc-PandaPickAndPlace-v1
+
+并且不要犹豫，在此处查看 panda-gym 的文档：https://panda-gym.readthedocs.io/en/latest/usage/train_with_sb3.html
+
+我们为你提供训练另一个智能体的步骤（可选）：1. 定义名为"PandaPickAndPlace-v3"的环境
+2. 创建向量化环境
+3. 添加一个包装器以归一化观测值和奖励。[查看文档](https://stable-baselines3.readthedocs.io/en/master/guide/vec_envs.html#vecnormalize)
+4. 创建 A2C 模型（别忘了设置 verbose=1 以打印训练日志）。
+5. 训练 1M 个时间步
+6. 保存模型和 VecNormalize 统计信息
+7. 评估你的智能体
+8. 使用 `package_to_hub` 将训练好的模型发布到 Hub 🔥
+
+### 解决方案（可选）
+
+```python
+# 1 - 2
+env_id = "PandaPickAndPlace-v3"
+env = make_vec_env(env_id, n_envs=4)
+
+# 3
+env = VecNormalize(env, norm_obs=True, norm_reward=True, clip_obs=10.)
+
+# 4
+model = A2C(policy = "MultiInputPolicy",
+            env = env,
+            verbose=1)
+# 5
+model.learn(1_000_000)
+```
+
+```python
+# 6
+model_name = "a2c-PandaPickAndPlace-v3";
+model.save(model_name)
+env.save("vec_normalize.pkl")
+
+# 7
+from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
+
+# Load the saved statistics
+eval_env = DummyVecEnv([lambda: gym.make("PandaPickAndPlace-v3")])
+eval_env = VecNormalize.load("vec_normalize.pkl", eval_env)
+
+#  do not update them at test time
+eval_env.training = False
+# reward normalization is not needed at test time
+eval_env.norm_reward = False
+
+# Load the agent
+model = A2C.load(model_name)
+
+mean_reward, std_reward = evaluate_policy(model, eval_env)
+
+print(f"Mean reward = {mean_reward:.2f} +/- {std_reward:.2f}")
+
+# 8
+package_to_hub(
+    model=model,
+    model_name=f"a2c-{env_id}",
+    model_architecture="A2C",
+    env_id=env_id,
+    eval_env=eval_env,
+    repo_id=f"ThomasSimonini/a2c-{env_id}", # TODO: Change the username
+    commit_message="Initial commit",
+)
+```
+
+Unit 7 见！🔥
+
+## 继续学习，保持优秀 🤗

@@ -1,0 +1,20 @@
+# 小结 [[summary]]
+
+刚才的信息量很大！让我们总结一下：
+
+- Reinforcement Learning（强化学习）是一种从 action（动作）中学习的计算方法。我们构建一个 agent（智能体），让它通过反复试错与 environment（环境）交互，并接收 reward（奖励，可以是负值或正值）作为反馈，从而完成学习。
+
+- 任何 RL agent 的目标都是最大化 expected cumulative reward（期望累积奖励，也称 expected return，期望回报）。这是因为 RL 以 **reward hypothesis（奖励假设）**为基础，即**所有目标都可以描述为最大化期望累积奖励。**
+
+- RL 过程是一个循环，它会产生由 **state（状态）、action、reward 和 next state（下一状态）**组成的序列。
+
+- 计算期望累积奖励（expected return）时，我们会对 reward 进行折扣：较早获得的 reward（游戏开始阶段）**更有可能实际发生，因为相比遥远未来的 reward，它们更容易预测。**
+
+- 要解决 RL 问题，你需要**找到 optimal policy（最优策略）**。policy 是 agent 的“大脑”，它会告诉我们**在给定 state 时应该采取什么 action。**optimal policy 会**给出能够最大化 expected return 的 action。**
+
+- 找到 optimal policy 有两种方式：
+    1. 直接训练 policy：**policy-based methods（基于策略的方法）。**
+    2. 训练 value function（价值函数），由它告诉我们 agent 在各个 state 能获得的 expected return，再使用该函数定义 policy：**value-based methods（基于价值的方法）。**
+
+- 最后，我们之所以称其为 Deep RL，是因为引入了**深度神经网络来估计要采取的 action（policy-based），或估计 state 的 value（value-based）**，“Deep”之名正是由此而来。
+

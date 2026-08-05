@@ -1,0 +1,25 @@
+# 术语表
+
+这是一份由社区共同创建的术语表，欢迎贡献！
+
+- **Deep Q-Learning：** 一种 Value-based Deep Reinforcement Learning 算法，使用 deep neural network 近似给定 state 下各 action 的 Q-value。Deep Q-Learning 的目标是通过学习 action-value，找到能够最大化 expected cumulative reward 的 optimal Policy。
+
+- **Value-based methods：** 把估计 value function 作为寻找 optimal Policy 之中间步骤的 Reinforcement Learning 方法。
+
+- **Policy-based methods：** 不学习 value function，而是直接学习并近似 optimal Policy 的 Reinforcement Learning 方法。在实践中，它们输出 action 的 probability distribution（概率分布）。
+
+    与 Value-based methods 相比，使用 Policy Gradient methods 的优势包括：
+    - 集成简单：无需存储 action-value；
+    - 能够学习 stochastic Policy（随机策略）：agent 探索 state space 时不会总是沿着同一条 trajectory 行动，并能避免 perceptual aliasing（感知混淆）问题；
+    - 在高维和连续 action space 中更有效；
+    - 具有更好的 convergence（收敛）性质。
+
+- **Policy Gradient：** Policy-based methods 的一个子类，其目标是使用 gradient ascent（梯度上升）最大化 parameterized Policy（参数化策略）的表现。Policy Gradient 通过调整 Policy 来控制 action 的 probability distribution，使未来更频繁地采样到能够最大化 return 的优质 action。
+
+- **Monte Carlo REINFORCE：** 一种 Policy Gradient 算法，使用整个 episode 的 estimated return（估计回报）更新 Policy 参数。
+
+如果你想帮助改进课程，可以[发起 Pull Request](https://github.com/huggingface/deep-rl-class/pulls)。
+
+感谢以下贡献者让这份术语表成为可能：
+
+- [Diego Carpintero](https://github.com/dcarpintero)

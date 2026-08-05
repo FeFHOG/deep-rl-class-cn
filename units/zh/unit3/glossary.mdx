@@ -1,0 +1,35 @@
+# 术语表
+
+这是一份由社区共同创建的术语表，欢迎贡献！
+
+- **Tabular Method（表格型方法）：** 适用于 state space 与 action space 足够小，能够以数组和表格表示 approximate value function 的问题类型。
+**Q-Learning** 就是 Tabular Method 的一个例子，因为它使用表格表示不同 state-action pair 的 value。
+
+- **Deep Q-Learning：** 训练 Neural Network，使其在给定 state 时近似该 state 下每个可能 action 的 **Q-value**。
+当 observation space 太大、无法应用表格型 Q-Learning 时，可以使用这种方法解决问题。
+
+- **Temporal Limitation（时间信息局限）** 是使用 frame 表示环境 state 时会遇到的困难。单个 frame 本身无法提供 temporal information。
+为了获得 temporal information，我们需要将若干 frame **stack（堆叠）**在一起。
+
+- **Deep Q-Learning 的两个阶段：**
+  - **Sampling（采样）：** 执行 action，并把观察到的 experience tuple（经验元组）存入 **replay memory（回放记忆）**。
+  - **Training（训练）：** 随机选择一批 tuple，Neural Network 使用 gradient descent 更新权重。
+  
+- **稳定 Deep Q-Learning 的方法：**
+  - **Experience Replay：** 创建 replay memory 保存 experience sample，以便在训练期间重复使用。
+  这样 agent 就能多次从同一条 experience 中学习，也能在获得新 experience 时避免遗忘旧 experience。
+  - 从 replay buffer 中进行 **Random sampling（随机采样）**，可以消除 observation sequence 中的相关性，防止 action-value 发生灾难性振荡或发散。
+
+  - **Fixed Q-Target：** 为了计算 **Q-Target**，需要使用 Bellman equation 估计 next state 的 discounted optimal **Q-value**。问题在于，计算 **Q-Target** 和 **Q-value** 时使用的是相同的网络权重；这意味着每当修改 **Q-value**，**Q-Target** 也会随之移动。
+  为避免这个问题，我们使用一个参数固定的独立网络来估计 Temporal Difference Target。每经过一定的 **C steps**，便从 Deep Q-Network 复制参数来更新 target network。
+  
+  - **Double DQN：** 用于处理 **Q-value overestimation（高估）**的方法。它使用两个网络，将 action selection 与 target **value generation** 解耦：
+     - 使用 **DQN Network** 选择在 next state 下应采取的最佳 action（即 **Q-value** 最高的 action）。
+     - 使用 **Target Network** 计算在 next state 下采取该 action 的 target **Q-value**。
+这种方法能减少 **Q-value** 高估，使训练更快、学习过程更稳定。
+
+如果你想帮助改进课程，可以[发起 Pull Request](https://github.com/huggingface/deep-rl-class/pulls)。
+
+感谢以下贡献者让这份术语表成为可能：
+
+- [Dario Paez](https://github.com/dario248)

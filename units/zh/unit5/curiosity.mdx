@@ -1,0 +1,50 @@
+# （选修）Deep Reinforcement Learning 中的 Curiosity 是什么？
+
+本节是对 Curiosity（好奇心）的选修介绍。如果想进一步学习，可以阅读下面两篇深入讲解数学细节的文章：
+
+- [通过 Next State Prediction 实现 Curiosity-Driven Learning](https://medium.com/data-from-the-trenches/curiosity-driven-learning-through-next-state-prediction-f7f4e2f592fa)
+- [Random Network Distillation：Curiosity-Driven Learning 的新方法](https://medium.com/data-from-the-trenches/curiosity-driven-learning-through-random-network-distillation-488ffd8e5938)
+
+## 现代 RL 的两大问题
+
+要理解 Curiosity，首先需要了解 RL 面临的两大问题：
+
+第一个是 *sparse rewards problem（稀疏奖励问题）*：也就是说，**大多数 reward 不包含信息，因此被设为零**。
+
+请记住，RL 建立在 *reward hypothesis（奖励假设）*之上，即任何目标都可以描述为最大化 reward。因此，reward 是 RL agent 得到的反馈；**如果收不到 reward，它便无法更新自己对于哪些 action 合适、哪些不合适的认识**。
+
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit5/curiosity1.png" alt="Curiosity"/>
+<figcaption>说明：有了 reward，agent 才知道在这个 state 下采取该 action 是正确的</figcaption>
+</figure>
+
+
+例如，[Vizdoom](https://vizdoom.cs.put.edu.pl/) 是一组基于《Doom》游戏的环境。在其中的 “DoomMyWayHome” 环境里，agent **只有找到防弹背心才能获得 reward**。
+然而，背心离起点很远，所以大多数 reward 都会是零。如果 agent 无法得到有用的反馈（dense rewards，稠密奖励），学习 optimal Policy（最优策略）就需要更长时间，而且**它可能一直原地打转，始终找不到目标**。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit5/curiosity2.png" alt="Curiosity"/>
+
+第二个大问题是，**extrinsic reward function（外在奖励函数）需要手工编写；每个环境都必须由人来实现 reward function**。但在庞大而复杂的环境中，这种做法要如何扩展呢？
+
+## 那么，Curiosity 到底是什么？
+
+解决这些问题的一种办法，是**为 agent 建立一个 intrinsic reward function（内在奖励函数），也就是由 agent 自己生成 reward**。此时 agent 会进行自主学习，既是学生，也是自己的反馈老师。
+
+**这种 intrinsic reward 机制称为 Curiosity**，因为它会推动 agent 探索新奇、陌生的 state。为了实现这一点，agent 在探索新 trajectory（轨迹）时会获得较高的 reward。
+
+这种 reward 的灵感来自人类的行为方式。**我们天生就有探索环境、发现新事物的内在欲望**。
+
+计算 intrinsic reward 有多种方法。经典方法（通过 next-state prediction 实现 Curiosity）把 Curiosity 计算为：**给定当前 state 和已采取的 action 时，agent 预测 next state 的误差**。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit5/curiosity3.png" alt="Curiosity"/>
+
+这是因为 Curiosity 的核心思想，是**鼓励 agent 采取能够降低预测自身 action 后果之不确定性的 action**（在 agent 较少涉足的区域或 dynamics 较复杂的区域，不确定性会更高）。
+
+如果 agent 在这些 state 上花费了大量时间，就会擅长预测 next state（低 Curiosity）。反之，如果它处于一个从未探索过的新 state，就很难预测后续 state（高 Curiosity）。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit5/curiosity4.png" alt="Curiosity"/>
+
+使用 Curiosity 会促使 agent 偏好 prediction error（预测误差）较高的 transition（在 agent 较少涉足或 dynamics 较复杂的区域，误差会更高），从而**更充分地探索环境**。
+
+此外还有**其他 Curiosity 计算方法**。ML-Agents 使用一种更先进的方法，称为通过 Random Network Distillation（随机网络蒸馏）实现 Curiosity。它超出了本教程的范围，不过如果你感兴趣，可以阅读[我写的这篇详细介绍文章](https://medium.com/data-from-the-trenches/curiosity-driven-learning-through-random-network-distillation-488ffd8e5938)。

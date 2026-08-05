@@ -1,0 +1,32 @@
+# Model-Based Reinforcement Learning（MBRL，基于模型的强化学习）
+
+Model-based reinforcement learning 与 model-free reinforcement learning（无模型强化学习）的区别，仅在于前者会学习一个 *dynamics model（动力学模型）*；但这一差别会对后续的决策方式产生重大影响。
+
+dynamics model 通常对 environment transition dynamics（环境转移动力学）\\( s_{t+1} = f_\theta (s_t, a_t) \\) 建模，不过这一框架也可以使用 inverse dynamics models（从 state 映射到 action）或 reward models（预测 reward）等模型。
+
+
+## 简单定义
+
+- 有一个 agent 会反复尝试解决问题，**不断积累 state 和 action 数据**。
+- agent 使用这些数据建立一种结构化学习工具，即 *dynamics model*，用于推理世界的运行方式。
+- 借助 dynamics model，agent **通过预测未来来决定如何行动**。
+- 执行这些 action 后，**agent 会收集更多数据、改进该模型，并希望由此改善未来的 action**。
+
+## 学术定义
+
+Model-based reinforcement learning（MBRL）遵循 agent 与 environment 交互的框架：agent **学习该 environment 的模型**，然后**利用该模型进行 control（控制，即做出决策）**。
+
+具体而言，agent 在由 transition function（转移函数）\\( s_{t+1} = f (s_t , a_t) \\) 支配的 Markov Decision Process（MDP，马尔可夫决策过程）中行动，并在每一步获得 reward \\( r(s_t, a_t) \\)。给定收集的数据集 \\( D :={ s_i, a_i, s_{i+1}, r_i} \\)，agent 学习模型 \\( s_{t+1} = f_\theta (s_t , a_t) \\)，**以最小化 transition 的 negative log-likelihood（负对数似然）**。
+
+我们使用学习到的 dynamics model 执行 sample-based model-predictive control（MPC，基于样本的模型预测控制）。它从均匀分布 \\( U(a) \\) 中采样一组 action，并在有限、递归预测的 horizon（时域）\\( \tau \\) 上优化 expected reward（参见[论文](https://arxiv.org/pdf/2002.04523)、[论文](https://arxiv.org/pdf/2012.09156.pdf)或[论文](https://arxiv.org/pdf/2009.01221.pdf)）。
+
+## 延伸阅读
+
+如需进一步了解 MBRL，推荐阅读以下资源：
+
+- 一篇关于[调试 MBRL 的博客文章](https://www.natolambert.com/writing/debugging-mbrl)。
+- 一篇[近期的 MBRL 综述论文](https://arxiv.org/abs/2006.16712)。
+
+## 作者
+
+本节由 <a href="https://twitter.com/natolambert"> Nathan Lambert </a> 编写。

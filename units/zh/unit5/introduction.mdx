@@ -1,0 +1,30 @@
+# Unity ML-Agents 简介 [[introduction-to-ml-agents]]
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit7/thumbnail.png" alt="缩略图"/>
+
+Reinforcement Learning（强化学习）的挑战之一是**创建环境**。幸运的是，我们可以借助游戏引擎来完成这项工作。
+[Unity](https://unity.com/)、[Godot](https://godotengine.org/) 和 [Unreal Engine](https://www.unrealengine.com/) 等引擎都是用来制作电子游戏的程序。它们非常适合创建环境，因为内置了物理系统、2D/3D 渲染等功能。
+
+
+其中，[Unity](https://unity.com/) 推出了 [Unity ML-Agents Toolkit](https://github.com/Unity-Technologies/ml-agents)。这是一个基于 Unity 游戏引擎的插件，让我们能够**把 Unity 游戏引擎用作环境构建器来训练 agent**。在第一个 bonus 单元中，我们正是用它来训练 Huggy 接住木棍的！
+
+<figure>
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit5/example-envs.png" alt="ML-Agents 环境"/>
+<figcaption>来源：<a href="https://github.com/Unity-Technologies/ml-agents">ML-Agents 文档</a></figcaption>
+</figure>
+
+Unity ML-Agents Toolkit 提供了许多优秀的预制环境，涵盖踢足球、学习行走、翻越高墙等任务。
+
+本单元将学习如何使用 ML-Agents。不过，**即使你不会使用 Unity 游戏引擎也不用担心**：训练 agent 时并不需要操作它。
+
+今天，我们将训练两个 agent：
+- 第一个 agent 将学习**向不断生成的目标发射雪球**。
+- 第二个 agent 需要**按下按钮生成金字塔，然后移动到金字塔旁将它撞倒，最后前往顶部的金砖**。为此，它必须探索环境；我们将使用一种名为 curiosity（好奇心）的技术来实现探索。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit7/envs.png" alt="环境" />
+
+训练结束后，**你会把训练好的 agent 推送到 Hugging Face Hub**，并且**无需使用 Unity Editor，直接在浏览器中就能看到它们运行**。
+
+完成本单元后，你将**为下一个 AI vs. AI 挑战做好准备：在 multi-agent 环境中训练 agent，并与同学们的 agent 竞争**。
+
+听起来很刺激吧？那就开始吧！

@@ -1,0 +1,50 @@
+# RLHF
+
+基于人类反馈的强化学习（Reinforcement learning from human feedback, RLHF）是一种**将人类数据标签整合到基于 RL 的优化过程中的方法论**。
+它源于**建模人类偏好这一挑战**。
+
+对于许多问题，即使你能尝试为某个理想情况写出方程，人类在偏好上也存在差异。
+
+**基于测量数据更新模型**，是缓解这类本质上与人类偏好有关的 ML 问题的一种途径。
+
+## 开始学习 RLHF
+
+要开始学习 RLHF：
+
+1. 阅读这篇介绍：[Illustrating Reinforcement Learning from Human Feedback (RLHF)](https://huggingface.co/blog/rlhf)。
+
+2. 观看我们几周前录制的直播，其中 Nathan 涵盖了基于人类反馈的强化学习（RLHF）的基础知识，以及该技术如何被用于实现最先进的 ML 工具（如 ChatGPT）。
+演讲的大部分是对互联 ML 模型的概述。它涵盖了自然语言处理（Natural Language Processing）和强化学习（RL）的基础知识，以及 RLHF 如何在大语言模型（LLM）上应用。最后，我们总结了 RLHF 中的开放性问题。
+
+<Youtube id="2MBJOuVq380" />
+
+3. 阅读其他关于此主题的博客文章，例如 [Closed-API vs Open-source continues: RLHF, ChatGPT, data moats](https://robotic.substack.com/p/rlhf-chatgpt-data-moats)。如果你发现更多喜欢的文章，请告诉我们！
+
+
+## 延伸阅读
+
+*注意，以下内容复制自上述 Illustrating RLHF 博客文章*。
+以下是迄今为止关于 RLHF 最流行的论文列表。该领域随着 DeepRL 的出现（约 2017 年）而最近受到关注，并发展成为对许多大型科技公司应用的 LLM 的更广泛研究。
+以下是早于 LLM 焦点的一些关于 RLHF 的论文：
+- [TAMER: Training an Agent Manually via Evaluative Reinforcement](https://www.cs.utexas.edu/~pstone/Papers/bib2html-links/ICDL08-knox.pdf) (Knox and Stone 2008)：提出了一种学习到的智能体，人类对迭代采取的行动进行评分，以学习奖励模型。
+- [Interactive Learning from Policy-Dependent Human Feedback](http://proceedings.mlr.press/v70/macglashan17a/macglashan17a.pdf) (MacGlashan et al. 2017)：提出了一种 Actor-Critic 算法 COACH，利用人类反馈（包括正面和负面反馈）来调整 advantage 函数。
+- [Deep Reinforcement Learning from Human Preferences](https://proceedings.neurips.cc/paper/2017/hash/d5e2c0adad503c91f91df240d0cd4e49-Abstract.html) (Christiano et al. 2017)：将 RLHF 应用于 Atari 轨迹之间的偏好。
+- [Deep TAMER: Interactive Agent Shaping in High-Dimensional State Spaces](https://ojs.aaai.org/index.php/AAAI/article/view/11485) (Warnell et al. 2018)：扩展了 TAMER 框架，使用深度神经网络对 reward prediction（奖励预测）建模。
+
+下面列出了一组持续扩充的论文，它们展示了 RLHF 在 LM 上的表现：
+- [Fine-Tuning Language Models from Human Preferences](https://arxiv.org/abs/1909.08593) (Zieglar et al. 2019)：一篇早期论文，研究了奖励学习对四个特定任务的影响。
+- [Learning to summarize with human feedback](https://proceedings.neurips.cc/paper/2020/hash/1f89885d556929e98d3ef9b86448f951-Abstract.html) (Stiennon et al., 2020)：将 RLHF 应用于文本摘要任务。此外，[Recursively Summarizing Books with Human Feedback](https://arxiv.org/abs/2109.10862) (OpenAI Alignment Team 2021) 是后续关于书籍摘要的工作。
+- [WebGPT: Browser-assisted question-answering with human feedback](https://arxiv.org/abs/2112.09332) (OpenAI, 2021)：利用 RLHF 训练智能体以在网络上导航。
+- InstructGPT: [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155) (OpenAI Alignment Team 2022)：将 RLHF 应用于通用语言模型 [[Blog post](https://openai.com/blog/instruction-following/) 关于 InstructGPT]。
+- GopherCite: [Teaching language models to support answers with verified quotes](https://www.deepmind.com/publications/gophercite-teaching-language-models-to-support-answers-with-verified-quotes) (Menick et al. 2022)：利用 RLHF 训练语言模型（LM）以返回带有特定引用的答案。
+- Sparrow: [Improving alignment of dialogue agents via targeted human judgements](https://arxiv.org/abs/2209.14375) (Glaese et al. 2022)：利用 RLHF 微调对话智能体。
+- [ChatGPT: Optimizing Language Models for Dialogue](https://openai.com/blog/chatgpt/) (OpenAI 2022)：利用 RLHF 训练语言模型（LM），使其适合作为通用聊天机器人使用。
+- [Scaling Laws for Reward Model Overoptimization](https://arxiv.org/abs/2210.10760) (Gao et al. 2022)：研究了 RLHF 中学习到的偏好模型的扩展特性。
+- [Training a Helpful and Harmless Assistant with Reinforcement Learning from Human Feedback](https://arxiv.org/abs/2204.05862) (Anthropic, 2022)：关于利用 RLHF 训练语言模型助手（LM assistant）的详细文档。
+- [Red Teaming Language Models to Reduce Harms: Methods, Scaling Behaviors, and Lessons Learned](https://arxiv.org/abs/2209.07858) (Ganguli et al. 2022)：关于努力“发现、衡量并尝试减少 [语言模型] 潜在有害输出”的详细文档。
+- [Dynamic Planning in Open-Ended Dialogue using Reinforcement Learning](https://arxiv.org/abs/2208.02294) (Cohen at al. 2022)：利用强化学习（RL）增强开放式对话智能体的对话技能。
+- [Is Reinforcement Learning (Not) for Natural Language Processing?: Benchmarks, Baselines, and Building Blocks for Natural Language Policy Optimization](https://arxiv.org/abs/2210.01241) (Ramamurthy and Ammanabrolu et al. 2022)：讨论了 RLHF 开源工具的设计空间，并提出了一种新算法 NLPO（Natural Language Policy Optimization）作为 PPO 的替代方案。
+
+## 作者
+
+本节由 <a href="https://twitter.com/natolambert"> Nathan Lambert </a> 撰写

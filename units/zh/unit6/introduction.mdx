@@ -1,0 +1,23 @@
+# 简介 [[introduction]]
+
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit8/thumbnail.png"  alt="缩略图"/>
+
+在 Unit 4 中，我们学习了第一个 Policy-Based（基于策略）算法 **Reinforce**。
+
+在 Policy-Based methods 中，**我们的目标是不借助 value function（价值函数），直接优化 policy（策略）**。更准确地说，Reinforce 属于 *Policy-Based Methods* 的一个子类，即 *Policy-Gradient methods（策略梯度方法）*。这类方法会**使用 Gradient Ascent（梯度上升）估计最优 policy 的权重**，从而直接优化 policy。
+
+我们看到 Reinforce 的表现不错。然而，由于我们使用 Monte-Carlo sampling（蒙特卡洛采样）估计 return（回报）（即用完整 episode 计算 return），**policy gradient estimation（策略梯度估计）会有很大的 variance（方差）**。
+
+请记住，policy gradient estimation 表示 **return 增长最快的方向**。换句话说，它告诉我们该如何更新 policy 权重，使带来良好 return 的 action 更有可能被选择。我们会在本单元进一步研究 Monte Carlo variance；它**会减慢训练，因为我们需要大量样本才能缓解这种 variance**。
+
+今天，我们将学习 **Actor-Critic methods（演员—评论家方法）**。这是一种结合 value-based 和 Policy-Based methods 的混合架构，通过以下两个组件降低 variance、稳定训练：
+- *Actor*：控制**我们的 agent 如何行动**（Policy-Based method）
+- *Critic*：衡量**所选 action 有多好**（Value-Based method）
+
+
+我们将学习其中一种混合方法 Advantage Actor Critic（A2C，优势演员—评论家），**并使用 Stable-Baselines3 在机器人环境中训练 agent**。我们将训练：
+- 一个机械臂 🦾，让它移动到正确位置。
+
+听起来很有趣吧？开始学习！
+

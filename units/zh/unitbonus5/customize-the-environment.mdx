@@ -1,0 +1,27 @@
+# （可选）如何自定义 environment
+
+如果你想自定义游戏关卡，请打开关卡场景 `res://scenes/level.tscn`，然后在 Godot FileSystem 中打开 `res://scenes/modules/` 文件夹：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit13/level_scene.jpg" alt="关卡场景"/>
+
+该关卡包含 3 个由模块构成的房间、机器人，以及一些额外的 collider（碰撞体）。这些 collider 可防止玩家在第一个房间里通过爬墙直接到达钥匙，从而绕过正常通关流程。你可以把模块添加到场景中，以增加新的房间和物品。
+
+点击 Key 节点（它位于 `Room3` 中，也可以搜索它），然后点击 `Node > Signals`，你会看到 `collected` signal（信号）同时连接到了机器人和宝箱。我们用它来追踪机器人是否已经收集钥匙，并据此解锁宝箱。拉动拉杆来启用楼梯也使用了相同机制；如果添加更多拉杆、楼梯或钥匙，也可以用 signal 把它们连接起来。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit13/level_signals.jpg" alt="关卡信号"/>
+
+切换到 `Groups` 后，可以看到钥匙属于 `resetable` group（组）。木筏、拉杆、宝箱和玩家也在这个 group 中；任何需要在 episode（回合）重置时恢复初始状态的节点，都可以加入其中。
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit13/resetables_group.jpg" alt="resetable 组"/>
+
+要让这一机制正常工作，`resetable` group 中的每个对象还必须实现 `reset()` method（方法），由该 method 负责重置对象。
+
+由于训练时会同时运行多个关卡场景实例，我们不会重置所有 `resetables`，只会重置同一场景中的对象。`level_manager.gd` 中的 `reset_all_resetables()` method 负责完成此操作；需要重置时，机器人脚本会调用它。
+
+改变关卡大小后，还需要更新 `robot_ai_controller.gd` 中的 `level_size` variable（变量）。只需粗略测量关卡的最长边，然后更新该 variable 即可。
+
+如果改变了需要由 `AIController` 追踪的对象数量（如拉杆、木筏等），就需要更新脚本中的相关代码，为这些对象添加 export property（导出属性），再在关卡场景中通过 `AIController` 的 inspector properties（检查器属性）连接它们：
+
+<img src="https://huggingface.co/datasets/huggingface-deep-rl-course/course-images/resolve/main/en/unit13/ai_controller_inspector_properties.jpg" alt="AIController 检查器属性"/>
+
+之后，你可能还需要同步更新 demo record scene（示范录制场景）中 `AIController` 的相同属性。
