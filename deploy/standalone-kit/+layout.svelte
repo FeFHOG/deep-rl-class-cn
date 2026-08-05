@@ -11,6 +11,7 @@
     <meta name="description" content="Hugging Face 深度强化学习课程非官方中文翻译" />
 </svelte:head>
 
+<div class="dark min-h-screen bg-gray-950 text-gray-300">
 <header class="sticky top-0 z-50 h-16 border-b border-gray-200 bg-white/95 backdrop-blur dark:border-gray-800 dark:bg-gray-950/95">
     <div class="mx-auto flex h-full max-w-[1800px] items-center gap-5 px-4 lg:px-6">
         <a class="flex shrink-0 items-center gap-2 font-semibold text-gray-900 no-underline dark:text-white" href="/">
@@ -56,14 +57,5 @@
         </article>
     </main>
 
-    <aside class="sticky top-16 hidden h-[calc(100vh-4rem)] w-[255px] shrink-0 border-l border-gray-200 px-5 py-7 2xl:block dark:border-gray-800">
-        <h2 class="mb-3 text-sm font-semibold text-gray-900 dark:text-gray-100">关于本翻译</h2>
-        <p class="text-sm leading-6 text-gray-500 dark:text-gray-400">
-            中文正文、quiz 和 notebook 已完成结构校验；技术术语与固定缩写按课程约定保留英文。
-        </p>
-        <div class="mt-5 flex flex-col gap-2 text-sm">
-            <a class="rounded-md border border-gray-200 px-3 py-2 text-center no-underline hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-900" href="https://github.com/FeFHOG/deep-rl-class-cn">查看中文仓库</a>
-            <a class="rounded-md border border-gray-200 px-3 py-2 text-center no-underline hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-900" href="https://github.com/huggingface/deep-rl-class">查看上游项目</a>
-        </div>
-    </aside>
+</div>
 </div>

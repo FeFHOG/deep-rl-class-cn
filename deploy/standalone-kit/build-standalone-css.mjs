@@ -6,8 +6,13 @@ import tailwindcss from "@tailwindcss/postcss";
 const source = path.resolve("src/app.css");
 const css = fs.readFileSync(source, "utf8");
 const result = await postcss([tailwindcss()]).process(css, { from: source });
+const darkOverrides = fs.readFileSync(
+    path.resolve("src/routes/standalone-dark.css"),
+    "utf8"
+);
 const output = path.resolve("build/standalone.css");
-fs.writeFileSync(output, result.css, "utf8");
+const standaloneCss = `${result.css}\n${darkOverrides}`;
+fs.writeFileSync(output, standaloneCss, "utf8");
 
 const docsBase = `/docs/${process.env.DOCS_LIBRARY || "deep-rl-course"}/${
     process.env.DOCS_VERSION || "main"
@@ -32,4 +37,4 @@ function injectStylesheet(directory) {
 }
 
 injectStylesheet(path.resolve("build"));
-console.log(`Standalone stylesheet: ${output} (${result.css.length} bytes)`);
+console.log(`Standalone stylesheet: ${output} (${standaloneCss.length} bytes)`);
